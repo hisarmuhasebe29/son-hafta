@@ -41,7 +41,7 @@ input{font:inherit;user-select:text;-webkit-user-select:text}
 #connCode{width:100%;padding:12px;font-size:30px;text-align:center;letter-spacing:10px;text-transform:uppercase;border-radius:12px;border:3px solid #24493a;margin:8px 0;font-weight:900}
 .how li{margin:5px 0;font-size:14px}
 /* ---- lobi ---- */
-#hub .side{position:absolute;top:max(10px,env(safe-area-inset-top));bottom:10px;width:min(330px,40vw);overflow:auto;background:rgba(255,251,232,.94);border-radius:16px;padding:10px 12px;border:3px solid #24493a}
+#hub .side{position:absolute;top:max(10px,env(safe-area-inset-top));bottom:10px;width:min(330px,38vw);max-width:calc(50vw - 20px);overflow-y:auto;overflow-x:hidden;box-sizing:border-box;-webkit-overflow-scrolling:touch;touch-action:pan-y;background:rgba(255,251,232,.94);border-radius:16px;padding:10px 12px;border:3px solid #24493a}
 #hub .L{left:max(10px,env(safe-area-inset-left))}#hub .R{right:max(10px,env(safe-area-inset-right))}
 #hub h3{margin:6px 0;font-size:14px;color:#24493a;text-transform:uppercase;letter-spacing:.5px}
 #roomInfo{background:#24493a;color:#fff;border-radius:12px;padding:8px 10px;font-weight:700;font-size:14px}
@@ -50,8 +50,8 @@ input{font:inherit;user-select:text;-webkit-user-select:text}
 #week{display:grid;grid-template-columns:repeat(5,1fr);gap:4px}
 .day{background:#fff;border:2px solid #ddd;border-radius:10px;padding:4px 2px;text-align:center;font-size:10px;display:flex;flex-direction:column;align-items:center}
 .day span{font-size:18px}.day b{font-size:10px}.day em{font-style:normal;font-weight:900;font-size:13px}.day.cur{border-color:#e67e22;background:#fff3e0}.day.ok{background:#e8ffe8;border-color:#5fd38d}.day.lock{opacity:.5}
-.wrow{display:flex;flex-wrap:wrap;gap:5px}.wb{padding:6px 8px;border-radius:9px;background:#fff;border:2px solid #ccc;font-size:12px;font-weight:700}.wb.on{border-color:#24493a;background:#d9f5e3}.wb.lock{opacity:.5}
-.sw{width:30px;height:30px;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 2px #bbb}.sw.on{box-shadow:0 0 0 3px #24493a}
+.wrow{display:flex;flex-wrap:wrap;gap:4px;margin:2px 0 4px}.wb{padding:4px 7px;border-radius:8px;background:#fff;border:2px solid #ccc;font-size:11.5px;font-weight:700}.dot{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:4px;vertical-align:-1px;border:1px solid rgba(0,0,0,.25)}#wardrobe b{font-size:11.5px;color:#24493a}.wb.on{border-color:#24493a;background:#d9f5e3}.wb.lock{opacity:.5}
+.sw{width:24px;height:24px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 2px #bbb}.sw.on{box-shadow:0 0 0 3px #24493a}
 #hubBot{position:absolute;left:50%;bottom:max(12px,env(safe-area-inset-bottom));transform:translateX(-50%);width:min(420px,36vw);text-align:center}
 #bStart{width:100%;font-size:15px}#waitTxt{background:rgba(0,0,0,.6);color:#fff;padding:10px;border-radius:12px;font-weight:700}
 /* ---- HUD ---- */
@@ -139,10 +139,8 @@ input{font:inherit;user-select:text;-webkit-user-select:text}
   </div>
   <div class="side R">
     <h3>👕 Gardırop</h3>
-    <div style="font-size:12px;margin-bottom:4px">Sınavları geçtikçe yeni kıyafetler açılır. Grubu kimin sırtladığını herkes görsün!</div>
-    <b style="font-size:12px">Şapka</b><div class="wrow" id="wHat"></div>
-    <b style="font-size:12px">Gözlük</b><div class="wrow" id="wEyes"></div>
-    <b style="font-size:12px">Tişört</b><div class="wrow" id="wShirt"></div>
+    <div style="font-size:11px;margin-bottom:2px">Değişiklikler anında karakterinde görünür. Kilitliler sınav geçtikçe açılır.</div>
+    <div id="wardrobe"></div>
   </div>
   <div id="hubBot"><button class="big" id="bStart">▶ SINAVA GİR</button><div id="waitTxt">⏳ Kurucu sınavı başlatınca otomatik gireceksin</div></div>
 </div>
@@ -6854,7 +6852,7 @@ return { GLTFLoader: __M['GLTFLoader.js'].GLTFLoader, SkeletonUtils: __M['Skelet
    uzak/iç nesneler gizli, tek sahne, Lambert malzeme.
    ===================================================================== */
 "use strict";
-const VER = "v.6";
+const VER = "v.7";
 const $ = id => document.getElementById(id);
 const IS_TOUCH = (typeof matchMedia === "function" && matchMedia("(pointer:coarse)").matches) || ("ontouchstart" in window);
 const IS_PHONE = IS_TOUCH && Math.min(screen.width, screen.height) < 820;
@@ -6871,7 +6869,7 @@ const LET = ["A", "B", "C", "D"];
 
 /* ---------------- kayıt ---------------- */
 const SAVE_KEY = "sonhafta_p6_v1";
-const SV = (() => { let d = null; try { d = JSON.parse(localStorage.getItem(SAVE_KEY) || "null"); } catch (e) { } return Object.assign({ day: 0, grades: [null, null, null, null, null], unlocked: ["none"], wear: { hat: "none", eyes: "none", shirt: 0 }, name: "", sound: true, sens: 1, graduated: 0 }, d || {}); })();
+const SV = (() => { let d = null; try { d = JSON.parse(localStorage.getItem(SAVE_KEY) || "null"); } catch (e) { } return Object.assign({ day: 0, grades: [null, null, null, null, null], unlocked: ["none"], wear: {}, name: "", sound: true, sens: 1, graduated: 0 }, d || {}); })();
 function persist() { try { localStorage.setItem(SAVE_KEY, JSON.stringify(SV)); } catch (e) { } }
 
 /* ---------------- günler ---------------- */
@@ -6882,12 +6880,27 @@ const DAYS = [
   { name: "Perşembe", sub: "Biyoloji", emo: "🧬", Q: 8, time: 190, R: 7.8, patrol: 0.44, cover: 2, snitch: 1, key: true, out: true },
   { name: "Cuma", sub: "İngilizce", emo: "🇬🇧", Q: 10, time: 210, R: 8.3, patrol: 0.5, cover: 2, snitch: 1, key: true, out: true }
 ];
-const UNLOCK = ["cap", "sun", "phones", "crown", "grad"];
+/* v.7 kapsamlı gardırop */
+const UNLOCK = [null, "phones", null, "crown", "grad"];
 const WEAR = {
-  hat: [["none", "Yok"], ["cap", "Kep 🧢"], ["beanie", "Bere"], ["phones", "Kulaklık 🎧"], ["crown", "Taç 👑"], ["grad", "Mezuniyet Kepi 🎓"]],
-  eyes: [["none", "Yok"], ["nerd", "Gözlük 🤓"], ["sun", "Güneş Gözlüğü 😎"]]
+  hat: [["none", "Yok"], ["blackcap", "Siyah Kep"], ["cap", "Kırmızı Şapka"], ["beanie", "Bere"], ["phones", "Kulaklık 🎧"], ["crown", "Taç 👑"], ["grad", "Mezuniyet Kepi 🎓"]],
+  eyes: [["none", "Yok"], ["nerd", "Numaralı Gözlük"], ["sun", "Güneş Gözlüğü"]]
 };
-const FREE = ["none", "beanie", "nerd"];
+const FREE = ["none", "blackcap", "cap", "beanie", "nerd", "sun"];
+const SKIN_T = [["Açık", 0xf1c27d], ["Buğday", 0xe0ac69], ["Esmer", 0xc68642]];
+const EYE_T = [["Kahverengi", 0], ["Ela", 4], ["Mavi", 1], ["Yeşil", 2]];
+const HEIGHT_T = [["Kısa", 0.93], ["Orta", 1], ["Uzun", 1.07]];
+const TOP_T = [["shirt", "Okul Gömleği"], ["hoodie", "Hoodie"], ["tee", "Tişört"], ["sweater", "Kazak"]];
+const BOT_T = [["jeans", "Kot Pantolon"], ["school", "Okul Pantolonu"], ["track", "Eşofman"]];
+const TOPC = [0xf5f5f5, 0x3a7bd5, 0xe0484f, 0x3fb56b, 0xf2b632, 0x8e5bd6, 0x2fb7c4, 0xff7aa8, 0x5a6270, 0x1d2d50];
+const BOTC = [0x2d3446, 0x3b5b8c, 0x5a5a5a, 0x222222, 0x6d4c41, 0x2e7d32];
+const HAIR_T = [["short", "Kısa"], ["side", "Yan Ayrık"], ["curly", "Kıvırcık"], ["ponytail", "At Kuyruğu"], ["long", "Uzun"], ["wavy", "Dalgalı"], ["braid", "Örgü"], ["bun", "Topuz"]];
+const HAIRC = [0x1a1110, 0x3b2414, 0x6b4423, 0xa8763e, 0xd9b25a, 0x8d2c1c];
+const WEAR_DEF = { gender: "m", skin: 0, eye: 0, height: 1, top: "shirt", topC: 1, bottom: "school", botC: 0, hat: "none", eyes: "none", hair: "short", hairC: 1 };
+function normWear(w) { w = Object.assign({}, WEAR_DEF, w || {}); if (w.shirt !== undefined && w.topC === undefined) w.topC = w.shirt; for (const [k, n] of [["skin", 3], ["eye", 4], ["height", 3], ["topC", TOPC.length], ["botC", BOTC.length], ["hairC", HAIRC.length]]) w[k] = clamp(Math.floor(+w[k] || 0), 0, n - 1); return w; }
+function wearOpts(w) { w = normWear(w); return { girl: w.gender === "f", skin: SKIN_T[w.skin][1], eye: EYE_T[w.eye][1], hScale: HEIGHT_T[w.height][1], top: w.top, shirt: TOPC[w.topC], bottom: w.bottom, pants: BOTC[w.botC], hat: w.hat, eyes: w.eyes, hairStyle: w.hair, hair: HAIRC[w.hairC], smile: 1, freckle: false }; }
+function randomWear(rnd, gender) { const r = rnd || Math.random, pk = a => a[Math.floor(r() * a.length)], g = gender || (r() < 0.5 ? "m" : "f"); return { gender: g, skin: Math.floor(r() * 3), eye: Math.floor(r() * 4), height: Math.floor(r() * 3), top: pk(["shirt", "hoodie", "tee", "sweater"]), topC: Math.floor(r() * TOPC.length), bottom: pk(["jeans", "school", "track"]), botC: Math.floor(r() * BOTC.length), hat: r() < 0.12 ? pk(["beanie", "blackcap", "cap"]) : "none", eyes: r() < 0.12 ? "nerd" : "none", hair: g === "m" ? pk(["short", "side", "curly"]) : pk(["ponytail", "long", "wavy", "braid", "bun"]), hairC: Math.floor(r() * HAIRC.length) }; }
+SV.wear = normWear(SV.wear);
 const SHIRTS = [0x3a7bd5, 0xe0484f, 0x3fb56b, 0xf2b632, 0x8e5bd6, 0x2fb7c4, 0xff7aa8, 0x5a6270];
 const SKINS = [0xf1c9a5, 0xe0ac80, 0xc68a5e, 0x9a6440, 0xf5d6bd];
 const HAIRS = [0x2b1d14, 0x4a2f1c, 0x111111, 0x8a5a2b, 0xd9b25a, 0x6b3b1e];
@@ -7028,7 +7041,14 @@ function yardPaint(x, w, h) { const g = x.createLinearGradient(0, 0, 0, h * 0.62
     x.fillStyle = "#e7dcc7"; x.fillRect(680, 160, 300, 80); x.fillStyle = "#8fc4e8"; for (let i = 0; i < 7; i++) x.fillRect(696 + i * 40, 178, 24, 20);
     x.fillStyle = "#7cc25a"; x.fillRect(0, h * 0.62, w, h); x.fillStyle = "#c9a77a"; x.fillRect(0, h * 0.8, w, 30);
     x.strokeStyle = "#4a5a3a"; x.lineWidth = 3; for (let i = 0; i < w; i += 18) { x.beginPath(); x.moveTo(i, h * 0.6); x.lineTo(i, h * 0.7); x.stroke(); } x.beginPath(); x.moveTo(0, h * 0.62); x.lineTo(w, h * 0.62); x.stroke();
-    for (const tx of [40, 300, 420, 560, 640, 880, 990]) { const s = 0.8 + Math.random() * 0.6; x.fillStyle = "#6b4a2b"; x.fillRect(tx - 6 * s, h * 0.45, 12 * s, 90 * s); for (let k = 0; k < 4; k++) { x.fillStyle = ["#3f8f3a", "#4fa646", "#3a7f35", "#5bb34f"][k]; x.beginPath(); x.arc(tx + (k - 1.5) * 18 * s, h * 0.4 - (k % 2) * 22 * s, 46 * s, 0, TAU); x.fill(); } } }
+    /* v.7: doğal gövdeli, dallı, gölgeli bahçe ağaçları */
+    const tree = (tx, base, sz) => { x.fillStyle = "rgba(30,60,20,.25)"; x.beginPath(); x.ellipse(tx + 10 * sz, base + 4, 46 * sz, 9 * sz, 0, 0, TAU); x.fill();
+      x.strokeStyle = "#5b3d22"; x.lineCap = "round"; const br = (bx, by, ang, len, w, d) => { const ex = bx + Math.cos(ang) * len, ey = by - Math.sin(ang) * len; x.lineWidth = w; x.beginPath(); x.moveTo(bx, by); x.quadraticCurveTo((bx + ex) / 2 + Math.sin(ang * 3) * 4, (by + ey) / 2, ex, ey); x.stroke(); if (d > 0) { br(ex, ey, ang + 0.45 + Math.random() * 0.2, len * 0.68, w * 0.62, d - 1); br(ex, ey, ang - 0.45 - Math.random() * 0.2, len * 0.68, w * 0.62, d - 1); } };
+      const tg = x.createLinearGradient(tx - 8 * sz, 0, tx + 8 * sz, 0); tg.addColorStop(0, "#3e2a17"); tg.addColorStop(0.5, "#6d4a2b"); tg.addColorStop(1, "#3e2a17"); x.strokeStyle = tg; br(tx, base, Math.PI / 2, 62 * sz, 14 * sz, 3);
+      const cy = base - 98 * sz; for (let k = 0; k < 46; k++) { const a = Math.random() * TAU, r = Math.sqrt(Math.random()) * 52 * sz, px = tx + Math.cos(a) * r * 1.15, py = cy + Math.sin(a) * r * 0.85, rr = (9 + Math.random() * 10) * sz, shade = (py - cy) / (52 * sz);
+        x.fillStyle = shade > 0.25 ? "#2f6f2a" : shade > -0.3 ? "#3f8f38" : "#5fb24f"; x.beginPath(); x.arc(px, py, rr, 0, TAU); x.fill(); }
+      for (let k = 0; k < 14; k++) { const a = Math.random() * TAU, r = Math.random() * 40 * sz; x.fillStyle = "rgba(170,230,120,.35)"; x.beginPath(); x.arc(tx - 14 * sz + Math.cos(a) * r * 0.6, cy - 20 * sz + Math.sin(a) * r * 0.4, 6 * sz, 0, TAU); x.fill(); } };
+    for (const [tx, sz] of [[40, 0.9], [300, 1.15], [430, 0.85], [560, 1.05], [650, 0.8], [880, 1.2], [990, 0.9]]) tree(tx, h * 0.66, sz); }
 function buildRoom() {
   const R = W.room;
   /* zemin: parlak karo + ahşap süpürgelik */
@@ -7261,7 +7281,7 @@ function faceMat(o) {
   const sg = x.createRadialGradient(cx, 130, 20, cx, 130, 170); sg.addColorStop(0, "rgba(255,255,255,.07)"); sg.addColorStop(1, "rgba(0,0,0,.12)"); x.fillStyle = sg; x.fillRect(0, 0, W2, H2);
   /* yanaklar */ x.fillStyle = "rgba(235,110,110,.16)"; for (const s of [-1, 1]) { x.beginPath(); x.ellipse(cx + s * 44, 150, 17, 10, 0, 0, TAU); x.fill(); }
   /* göz çukurları */ x.fillStyle = "rgba(100,55,40,.13)"; for (const s of [-1, 1]) { x.beginPath(); x.ellipse(cx + s * 26, 116, 21, 15, 0, 0, TAU); x.fill(); }
-  const irisC = [["#6b4423", "#2b1a0e"], ["#4a90c8", "#1d4d7a"], ["#5c9a4a", "#2b5a22"], ["#3a2a1e", "#120a05"]][o.eye || 0];
+  const irisC = [["#6b4423", "#2b1a0e"], ["#4a90c8", "#1d4d7a"], ["#5c9a4a", "#2b5a22"], ["#3a2a1e", "#120a05"], ["#a07a3a", "#5a4020"]][o.eye || 0];
   for (const s of [-1, 1]) { const ex = cx + s * 26, ey = 118;
     x.save(); x.beginPath(); x.moveTo(ex - 13, ey); x.bezierCurveTo(ex - 7, ey - 9, ex + 7, ey - 9, ex + 13, ey); x.bezierCurveTo(ex + 7, ey + 7, ex - 7, ey + 7, ex - 13, ey); x.closePath(); x.fillStyle = "#fbfbf8"; x.fill(); x.clip();
     const ig = x.createRadialGradient(ex + 1, ey, 1, ex + 1, ey, 7.5); ig.addColorStop(0, irisC[0]); ig.addColorStop(1, irisC[1]); x.fillStyle = ig; x.beginPath(); x.arc(ex + 1, ey + 0.5, 7, 0, TAU); x.fill(); x.fillStyle = "#050505"; x.beginPath(); x.arc(ex + 1, ey + 0.5, 3.2, 0, TAU); x.fill(); x.fillStyle = "rgba(255,255,255,.95)"; x.beginPath(); x.arc(ex + 3.2, ey - 2.2, 1.8, 0, TAU); x.fill();
@@ -7279,6 +7299,23 @@ function faceMat(o) {
   if (!o.bald) { x.fillStyle = hr; x.fillRect(0, 0, W2, 44); x.fillRect(cx + 88, 0, W2 - cx - 88, 175); x.fillRect(0, 0, cx - 88, 175); } else { x.fillStyle = hr; x.fillRect(cx + 86, 96, W2 - cx - 172, 70); }
   return (FACES[key] = new THREE.MeshLambertMaterial({ map: ctex(c) }));
 }
+/* yüz dokulu baş + burun + kulak + katmanlı saç (yedek karakter ve GLB modelde ortak) */
+function buildHead(head, o) { const skin = M(o.skin);
+  part(BODY.head(), faceMat(o), 0.138, 0.162, 0.15, 0, 0, 0, head);
+  part(GEO.sph, skin, 0.024, 0.036, 0.034, 0, -0.016, 0.147, head); /* burun */ for (const s of [-1, 1]) { const e = part(GEO.sph, skin, 0.02, 0.036, 0.016, s * 0.137, -0.008, -0.005, head); e.rotation.y = s * 0.3; } /* kulaklar */
+  /* katmanlı saç */
+  const hs = o.hairStyle, hc = o.hair;
+  const cap = (back, len) => { const m = new THREE.Mesh(capGeo(len || 0.6), MH(hc, "cap")); m.scale.set(0.152, 0.17, 0.164); m.position.set(0, 0.02, -0.01); m.rotation.x = -(back || 0.32); head.add(m); return m; };
+  const panel = (h, w, y, z) => { const m = new THREE.Mesh(new THREE.CylinderGeometry(1, 1, 1, 16, 1, true, Math.PI / 2 + 0.15, Math.PI - 0.3), MH(hc, "long")); m.scale.set(w, h, 0.155); m.position.set(0, y, z); head.add(m); return m; };
+  if (hs === "short") { cap(0.36, 0.56); }
+  else if (hs === "side") { cap(0.3, 0.58); const f = new THREE.Mesh(new THREE.SphereGeometry(1, 12, 8, 0, Math.PI * 0.6, 0, Math.PI * 0.35), MH(hc, "cap")); f.scale.set(0.158, 0.17, 0.168); f.position.set(0, 0.03, 0.005); f.rotation.set(-0.15, 0.6, 0.12); head.add(f); }
+  else if (hs === "curly") { cap(0.3, 0.6); const m = new THREE.Mesh(GEO.curly, new THREE.MeshLambertMaterial({ color: hc, flatShading: true, map: hairTex("cap") })); m.scale.set(0.162, 0.135, 0.17); m.position.set(0, 0.07, -0.02); head.add(m); }
+  else if (hs === "long" || hs === "wavy") { cap(0.25, 0.6); const p2 = panel(0.36, 0.158, -0.1, -0.005); if (hs === "wavy") { const pp = p2.geometry.attributes.position; for (let i = 0; i < pp.count; i++) pp.setX(i, pp.getX(i) * (1 + Math.sin(pp.getY(i) * 18) * 0.04)); pp.needsUpdate = true; } }
+  else if (hs === "ponytail") { cap(0.22, 0.6); part(GEO.sph, M(o.band || 0xe91e63), 0.03, 0.03, 0.03, 0, 0.06, -0.165, head); const t = new THREE.Mesh(lathe("pony", [[0, 0.02], [0.035, 0.0], [0.045, -0.06], [0.04, -0.14], [0.025, -0.22], [0, -0.25]], 10), MH(hc, "long")); t.position.set(0, 0.05, -0.19); t.rotation.x = 0.3; head.add(t); }
+  else if (hs === "braid") { cap(0.22, 0.6); for (let k = 0; k < 7; k++) { const r = 0.034 - k * 0.003; part(GEO.sph, MH(hc, "cap"), r, r * 1.25, r, 0, 0.0 - k * 0.055, -0.17 - k * 0.012, head); } part(GEO.sph, M(o.band || 0x1e88e5), 0.018, 0.018, 0.018, 0, -0.39, -0.25, head); }
+  else if (hs === "bun") { cap(0.2, 0.6); part(GEO.sph, MH(hc, "cap"), 0.065, 0.058, 0.065, 0, 0.165, -0.075, head); }
+  else if (hs === "bald") { const m = new THREE.Mesh(new THREE.SphereGeometry(1, 20, 8, 0, TAU, Math.PI * 0.4, Math.PI * 0.17), MH(hc, "cap")); m.scale.set(0.146, 0.163, 0.155); m.position.set(0, -0.005, -0.012); m.rotation.x = -0.45; head.add(m); }
+}
 const CAPG = {}; function capGeo(len) { return CAPG[len] || (CAPG[len] = new THREE.SphereGeometry(1, 18, 10, 0, TAU, 0, Math.PI * len)); }
 function makeChar(o) {
   const g = new THREE.Group(), skin = M(o.skin), shirt = MC(o.shirt), pants = MC(o.pants || 0x2d3446), shoe = M(o.shoe || 0x2a2a2a);
@@ -7287,6 +7324,7 @@ function makeChar(o) {
   if (!o.top) o.top = o.teacher ? "jacket" : pick(["polo", "sweat", "cardigan", "tee", "polo"]);
   if (o.eye === undefined) o.eye = Math.floor(Math.random() * 4); if (o.smile === undefined) o.smile = Math.floor(Math.random() * 3); if (o.freckle === undefined) o.freckle = Math.random() < 0.15;
   if (typeof GLBH !== "undefined" && GLBH.ready && !o.noGLB && GLBH.count < (IS_PHONE ? 14 : 40)) { GLBH.count++; return makeGLBChar(o); }
+  const TOPMAP = { shirt: "polo", hoodie: "sweat", sweater: "cardigan" }; if (TOPMAP[o.top]) o = Object.assign({}, o, { top: TOPMAP[o.top] });
   const shortSleeve = o.top === "tee" || o.top === "polo";
   const hips = new THREE.Group(); hips.position.y = 0.88; g.add(hips);
   part(GEO.sph, pants, 0.168, 0.125, 0.122, 0, -0.005, 0, hips);
@@ -7304,33 +7342,20 @@ function makeChar(o) {
     const el = new THREE.Group(); el.position.set(0, -0.265, 0); sh.add(el); part(GEO.sph, shortSleeve ? skin : MC(topC), 0.046, 0.046, 0.046, 0, 0, 0, el); part(BODY.farm(), shortSleeve ? skin : MC(topC), 1, 1, 1, 0, 0, 0, el); if (!shortSleeve) part(GEO.cyl, M(shade(topC, 0.85)), 0.036, 0.025, 0.036, 0, -0.205, 0, el);
     const hand = part(GEO.sph, skin, 0.036, 0.052, 0.022, 0, -0.26, 0.006, el); part(GEO.sph, skin, 0.013, 0.025, 0.013, -s * 0.028, -0.245, 0.016, el); arms.push({ sh, el, hand }); }
   const neck = new THREE.Group(); neck.position.set(0, 0.52, 0); torso.add(neck); part(GEO.cyl, skin, 0.05, 0.1, 0.048, 0, 0.04, 0, neck);
-  const head = new THREE.Group(); head.position.set(0, 0.2, 0.012); neck.add(head);
-  part(BODY.head(), faceMat(o), 0.138, 0.162, 0.15, 0, 0, 0, head);
-  part(GEO.sph, skin, 0.024, 0.036, 0.034, 0, -0.016, 0.147, head); /* burun */ for (const s of [-1, 1]) { const e = part(GEO.sph, skin, 0.02, 0.036, 0.016, s * 0.137, -0.008, -0.005, head); e.rotation.y = s * 0.3; } /* kulaklar */
-  /* katmanlı saç */
-  const hs = o.hairStyle, hc = o.hair;
-  const cap = (back, len) => { const m = new THREE.Mesh(capGeo(len || 0.6), MH(hc, "cap")); m.scale.set(0.152, 0.17, 0.164); m.position.set(0, 0.02, -0.01); m.rotation.x = -(back || 0.32); head.add(m); return m; };
-  const panel = (h, w, y, z) => { const m = new THREE.Mesh(new THREE.CylinderGeometry(1, 1, 1, 16, 1, true, Math.PI / 2 + 0.15, Math.PI - 0.3), MH(hc, "long")); m.scale.set(w, h, 0.155); m.position.set(0, y, z); head.add(m); return m; };
-  if (hs === "short") { cap(0.36, 0.56); }
-  else if (hs === "side") { cap(0.3, 0.58); const f = new THREE.Mesh(new THREE.SphereGeometry(1, 12, 8, 0, Math.PI * 0.6, 0, Math.PI * 0.35), MH(hc, "cap")); f.scale.set(0.158, 0.17, 0.168); f.position.set(0, 0.03, 0.005); f.rotation.set(-0.15, 0.6, 0.12); head.add(f); }
-  else if (hs === "curly") { cap(0.3, 0.6); const m = new THREE.Mesh(GEO.curly, new THREE.MeshLambertMaterial({ color: hc, flatShading: true, map: hairTex("cap") })); m.scale.set(0.162, 0.135, 0.17); m.position.set(0, 0.07, -0.02); head.add(m); }
-  else if (hs === "long" || hs === "wavy") { cap(0.25, 0.6); const p2 = panel(0.36, 0.158, -0.1, -0.005); if (hs === "wavy") { const pp = p2.geometry.attributes.position; for (let i = 0; i < pp.count; i++) pp.setX(i, pp.getX(i) * (1 + Math.sin(pp.getY(i) * 18) * 0.04)); pp.needsUpdate = true; } }
-  else if (hs === "ponytail") { cap(0.22, 0.6); part(GEO.sph, M(o.band || 0xe91e63), 0.03, 0.03, 0.03, 0, 0.06, -0.165, head); const t = new THREE.Mesh(lathe("pony", [[0, 0.02], [0.035, 0.0], [0.045, -0.06], [0.04, -0.14], [0.025, -0.22], [0, -0.25]], 10), MH(hc, "long")); t.position.set(0, 0.05, -0.19); t.rotation.x = 0.3; head.add(t); }
-  else if (hs === "braid") { cap(0.22, 0.6); for (let k = 0; k < 7; k++) { const r = 0.034 - k * 0.003; part(GEO.sph, MH(hc, "cap"), r, r * 1.25, r, 0, 0.0 - k * 0.055, -0.17 - k * 0.012, head); } part(GEO.sph, M(o.band || 0x1e88e5), 0.018, 0.018, 0.018, 0, -0.39, -0.25, head); }
-  else if (hs === "bun") { cap(0.2, 0.6); part(GEO.sph, MH(hc, "cap"), 0.065, 0.058, 0.065, 0, 0.165, -0.075, head); }
-  else if (hs === "bald") { const m = new THREE.Mesh(new THREE.SphereGeometry(1, 20, 8, 0, TAU, Math.PI * 0.4, Math.PI * 0.17), MH(hc, "cap")); m.scale.set(0.146, 0.163, 0.155); m.position.set(0, -0.005, -0.012); m.rotation.x = -0.45; head.add(m); }
+  const head = new THREE.Group(); head.position.set(0, 0.2, 0.012); neck.add(head); buildHead(head, o);
   /* el aletleri */ const pencil = new THREE.Mesh(GEO.pencil, M(0xf9a825)); pencil.position.set(0, -0.27, 0.04); pencil.rotation.x = 1.2; arms[1].el.add(pencil); pencil.visible = !o.teacher; pencil.userData.keep = 1;
   let book = null, chalk = null; if (o.teacher) { book = new THREE.Mesh(GEO.box, M(0xd62d20)); book.scale.set(0.2, 0.022, 0.27); book.position.set(0.0, -0.27, 0.08); arms[0].el.add(book); chalk = new THREE.Mesh(GEO.pencil, M(0xffffff)); chalk.scale.set(2, 0.45, 2); chalk.position.set(0, -0.28, 0.03); chalk.rotation.x = 1.3; arms[1].el.add(chalk); book.userData.keep = 1; chalk.userData.keep = 1; }
   bakeChar(g);
   const ch = { g, hips, torso, legs, arms, neck, head, o, wear: new THREE.Group(), walk: 0, pose: "stand", pencil, book, chalk, ph: Math.random() * 10 }; head.add(ch.wear);
   ch.icon = mkIcon(g, o.tall ? 2.2 : 2.0);
   if (o.glasses) setWear(ch, ch.o.hat || "none", "nerd"); else setWear(ch, o.hat || "none", o.eyes || "none");
-  g.scale.setScalar(o.tall ? 1.06 : 0.95);
+  g.scale.setScalar((o.tall ? 1.06 : 0.95) * (o.hScale || 1));
   return ch;
 }
 function setWear(ch, hat, eyes) {
   const W2 = ch.wear; while (W2.children.length) W2.remove(W2.children[0]); ch.o.hat = hat; ch.o.eyes = eyes;
-  if (hat === "cap") { part(GEO.sph, M(0xc0392b), 0.158, 0.1, 0.168, 0, 0.085, -0.01, W2); part(GEO.box, M(0xc0392b), 0.19, 0.018, 0.13, 0, 0.1, 0.15, W2); }
+  if (hat === "blackcap") { part(GEO.sph, M(0x1b1b1b), 0.158, 0.1, 0.168, 0, 0.085, -0.01, W2); part(GEO.box, M(0x1b1b1b), 0.19, 0.018, 0.13, 0, 0.1, 0.15, W2); part(GEO.box, M(0xffffff), 0.05, 0.03, 0.005, 0, 0.13, 0.16, W2); }
+  else if (hat === "cap") { part(GEO.sph, M(0xc0392b), 0.158, 0.1, 0.168, 0, 0.085, -0.01, W2); part(GEO.box, M(0xc0392b), 0.19, 0.018, 0.13, 0, 0.1, 0.15, W2); }
   else if (hat === "beanie") { part(GEO.sph, M(0x16a085), 0.162, 0.14, 0.172, 0, 0.07, -0.01, W2); part(GEO.sph, M(0xffffff), 0.045, 0.045, 0.045, 0, 0.21, 0, W2); }
   else if (hat === "phones") { const t = new THREE.Mesh(new THREE.TorusGeometry(0.165, 0.018, 6, 18, Math.PI), M(0x222222)); t.position.y = 0.02; W2.add(t); part(GEO.cyl, M(0x8e44ad), 0.065, 0.045, 0.065, -0.158, 0, 0, W2).rotation.z = Math.PI / 2; part(GEO.cyl, M(0x8e44ad), 0.065, 0.045, 0.065, 0.158, 0, 0, W2).rotation.z = Math.PI / 2; }
   else if (hat === "crown") { part(GEO.cyl, M(0xf1c40f, { emissive: 0x553300 }), 0.11, 0.07, 0.11, 0, 0.18, 0, W2); for (let i = 0; i < 6; i++) { const a = i / 6 * TAU; part(GEO.cone, M(0xf1c40f, { emissive: 0x553300 }), 0.028, 0.075, 0.028, Math.cos(a) * 0.095, 0.25, Math.sin(a) * 0.095, W2); } }
@@ -7349,8 +7374,7 @@ function poseChar(ch, pose, t, dt) {
     const sw = pose === "walk" ? Math.sin(ch.walk) * 0.5 : 0; ch.hips.position.y = pose === "crouch" ? 0.52 : 0.88 + (pose === "walk" ? Math.abs(Math.cos(ch.walk)) * 0.02 : 0);
     L.th.rotation.set(sw, 0, 0); R.th.rotation.set(-sw, 0, 0); L.kn.rotation.set(Math.max(0, -sw) * 0.7, 0, 0); R.kn.rotation.set(Math.max(0, sw) * 0.7, 0, 0);
     AL.sh.rotation.x = -sw * 0.7; AR.sh.rotation.x = sw * 0.7; AL.el.rotation.x = -0.15; AR.el.rotation.x = -0.15;
-    if (pose === "walk" && tch) ch.head.rotation.y = Math.sin(t * 0.9) * 0.55;
-    if (pose === "stand") { const br = Math.sin(t * 2.1); ch.torso.scale.set(1 + br * 0.012, 1 + br * 0.018, 1 + br * 0.02); ch.head.rotation.y = Math.sin(t * 0.5) * 0.45 * Math.max(0.2, Math.sin(t * 0.21 + 1)); ch.head.rotation.x = Math.sin(t * 0.33) * 0.08; ch.torso.rotation.y = Math.sin(t * 0.5) * 0.06; L.th.rotation.z = 0.04; R.th.rotation.z = -0.04; AL.sh.rotation.z = 0.14 + br * 0.02; AR.sh.rotation.z = -0.14 - br * 0.02; AL.el.rotation.x = -0.25; AR.el.rotation.x = -0.25; } else ch.torso.scale.set(1, 1, 1);
+    if (pose === "stand") { const br = Math.sin(t * 2.1); ch.torso.scale.set(1 + br * 0.012, 1 + br * 0.018, 1 + br * 0.02);  L.th.rotation.z = 0.04; R.th.rotation.z = -0.04; AL.sh.rotation.z = 0.14 + br * 0.02; AR.sh.rotation.z = -0.14 - br * 0.02; AL.el.rotation.x = -0.25; AR.el.rotation.x = -0.25; } else ch.torso.scale.set(1, 1, 1);
     if (pose === "crouch") { L.th.rotation.x = -1.3; R.th.rotation.x = -1.3; L.kn.rotation.x = 2.2; R.kn.rotation.x = 2.2; ch.torso.rotation.x = 0.5; ch.head.rotation.x = -0.4; AL.sh.rotation.x = -0.8; AR.sh.rotation.x = -0.8; }
     if (pose === "write") { AR.sh.rotation.x = -2.45 + Math.sin(t * 9) * 0.12; AR.sh.rotation.z = -0.2 + Math.sin(t * 5) * 0.2; AR.el.rotation.x = -0.3; }
     if (pose === "raise") { AR.sh.rotation.x = -3.0 + Math.sin(t * 14) * 0.15; AR.sh.rotation.z = -0.15; }
@@ -7358,7 +7382,7 @@ function poseChar(ch, pose, t, dt) {
   } else { /* oturma pozları */
     ch.hips.position.y = 0.5; L.th.rotation.set(-1.52, 0, 0.06); R.th.rotation.set(-1.52, 0, -0.06); L.kn.rotation.set(1.52, 0, 0); R.kn.rotation.set(1.52, 0, 0);
     const deskArms = () => { AL.sh.rotation.set(-0.98, 0, 0.18); AR.sh.rotation.set(-0.98, 0, -0.18); AL.el.rotation.set(-0.6, 0.25, 0); AR.el.rotation.set(-0.6, -0.25, 0); ch.torso.rotation.x = 0.14; ch.head.rotation.x = 0.38; };
-    if (pose === "sit" || pose === "sitwrite" || pose === "lean" || pose === "cover") { deskArms(); const look = Math.sin(t * 0.37) * Math.max(0, Math.sin(t * 0.13 + 1)) * 0.75; ch.head.rotation.y = look; if (Math.abs(look) > 0.2) ch.head.rotation.x = 0.12; }
+    if (pose === "sit" || pose === "sitwrite" || pose === "lean" || pose === "cover") { deskArms();  }
     if (pose === "sitwrite") { AR.el.rotation.x = -0.6 + Math.sin(t * 11) * 0.1; AR.sh.rotation.z = -0.18 + Math.sin(t * 4) * 0.08; }
     if (pose === "phone") { AL.sh.rotation.x = -0.45; AR.sh.rotation.x = -0.45; AL.el.rotation.x = -1.05; AR.el.rotation.x = -1.05; ch.head.rotation.x = 0.6; }
     if (pose === "lean") { ch.torso.rotation.z = (ch.leanDir || 1) * 0.4; ch.head.rotation.y = (ch.leanDir || 1) * -0.9; }
@@ -7370,25 +7394,20 @@ function poseChar(ch, pose, t, dt) {
 }
 
 /* =====================================================================
-   v.5 — GERÇEK İSKELETLİ 3D İNSAN MODELLERİ (GLTFLoader + SkeletonUtils)
-   Kaynak: three.js resmi örnek modeli Michelle.glb (Mixamo iskeletli).
-     • Tüm öğrenciler ve öğretmen bu modelden SkeletonUtils.clone ile çoğaltılır;
-       kıyafet / saç / ten renkleri kişiye özel shader ile ayrı ayrı boyanır.
-   Önce jsDelivr CDN, olmazsa threejs.org denenir. İnternet yoksa / yüklenemezse
-   oyun yumuşak hatlı yedek karakterlerle (topuzsuz tek parça gövde) devam eder.
-   Oturma, yazma, kopya için etrafa bakma, el kaldırma, uyuma, telefon, gazete
-   pozları klipten bağımsız "kemik yönlendirme" (aim) ile üretilir: her kemik,
-   karakterin kendi yönüne göre hedef doğrultuya çevrilir (iskelet eksenlerinden
-   bağımsız, her Mixamo modelinde çalışır).
-   Performans: SkeletonUtils.clone (geometri ve dokular paylaşılır), görünüm
-   dışındakiler çizilmez (frustum), oturan öğrencide karışık animasyon çalışmaz,
-   yalnızca kalem eli ve baş küçük hareket eder.
+   v.7 — GERÇEK İSKELETLİ 3D İNSAN MODELLERİ (GLTFLoader + SkeletonUtils)
+   • ERKEK karakterler : Xbot.glb     (three.js resmi örnek, Mixamo iskeleti)
+   • KIZ karakterler   : Michelle.glb (three.js resmi örnek, Mixamo iskeleti)
+   Her ikisinde de vücut "bölge boyama" shader'ı ile giydirilir (bağlama duruşundaki
+   yüksekliğe ve yana uzaklığa göre): ayakkabı, alt (kot / okul pantolonu / eşofman),
+   üst (okul gömleği / hoodie / tişört / kazak / ceket), kol-el ve boyun ten rengi.
+   Modelin orijinal başı gizlenir; yerine oyunun yüz dokulu başı (göz rengi, kaş,
+   ağız) ve seçilen saç modeli/rengi kafa kemiğine takılır → kişiye özel görünüm.
+   Kafa döndürme YOK: karakterler karşıya bakar, yalnız hafif nefes alır.
+   Model yüklenemezse oyun, aynı ayarlarla yedek karakterleri kullanır.
    ===================================================================== */
 const GLBH = { count: 0, ready: false, failed: false, loading: false, src: {}, clips: {}, info: {}, status: "", tried: [] };
-/* v.6: zırhlı Soldier modeli tamamen kaldırıldı — TÜM karakterler (öğrenciler + öğretmen) Michelle.glb'den çoğaltılır.
-   Michelle'in kendi kemik duruşu korunur (başka modelin klibi uygulanmaz → tepetaklak olma sorunu biter);
-   bekleme/nefes, yürüme, oturma, yazma pozları kemik yönlendirme ile üretilir. */
 const GLB_URLS = {
+  m: ["https://cdn.jsdelivr.net/gh/mrdoob/three.js@r170/examples/models/gltf/Xbot.glb", "https://threejs.org/examples/models/gltf/Xbot.glb"],
   f: ["https://cdn.jsdelivr.net/gh/mrdoob/three.js@r170/examples/models/gltf/Michelle.glb", "https://threejs.org/examples/models/gltf/Michelle.glb"]
 };
 const AIM_CHILD = { Spine: "Spine1", Spine1: "Spine2", Spine2: "Neck", Neck: "Head", Head: "HeadTop_End", LeftArm: "LeftForeArm", LeftForeArm: "LeftHand", RightArm: "RightForeArm", RightForeArm: "RightHand", LeftHand: "LeftHandMiddle1", RightHand: "RightHandMiddle1", LeftUpLeg: "LeftLeg", LeftLeg: "LeftFoot", LeftFoot: "LeftToeBase", RightUpLeg: "RightLeg", RightLeg: "RightFoot", RightFoot: "RightToeBase" };
@@ -7397,26 +7416,33 @@ function loadOne(urls, i) { return new Promise((res, rej) => { if (i >= urls.len
   L.load(urls[i], g => { if (done) return; done = true; clearTimeout(to); GLBH.tried.push(urls[i] + " ✓"); res(g); }, undefined, e => { if (done) return; done = true; clearTimeout(to); GLBH.tried.push(urls[i] + " ✗"); loadOne(urls, i + 1).then(res, rej); }); }); }
 function boneName(n) { return n.replace(/^mixamorig[:_]?/i, ""); }
 function prepSource(key, gltf) {
-  const root = gltf.scene; root.updateMatrixWorld(true); const B = {}; root.traverse(o => { if (o.isBone) B[boneName(o.name)] = o; if (o.isMesh) { o.frustumCulled = true; if (o.geometry) { if (!o.geometry.boundingSphere) o.geometry.computeBoundingSphere(); o.geometry.boundingSphere.radius *= 1.6; } } });
-  if (!B.Hips || !B.LeftArm || !B.RightArm || !B.LeftUpLeg) throw new Error("iskelet uyumsuz");
-  /* yön: karakterin solu (LeftArm-RightArm) × yukarı = ileri; +z'ye çevrilecek */
-  const L = B.LeftArm.getWorldPosition(new THREE.Vector3()), R = B.RightArm.getWorldPosition(new THREE.Vector3()), left = L.sub(R); left.y = 0; left.normalize(); const fwd = new THREE.Vector3().crossVectors(left, new THREE.Vector3(0, 1, 0)).normalize();
+  const root = gltf.scene; root.updateMatrixWorld(true); const B = {}; root.traverse(o => { if (o.isBone) B[boneName(o.name)] = o; });
+  if (!B.Hips || !B.LeftArm || !B.RightArm || !B.LeftUpLeg || !B.Head) throw new Error("iskelet uyumsuz");
+  const W = n => B[n] ? B[n].getWorldPosition(new THREE.Vector3()) : null;
+  const L = W("LeftArm"), R = W("RightArm"), left = L.clone().sub(R); left.y = 0; left.normalize(); const fwd = new THREE.Vector3().crossVectors(left, new THREE.Vector3(0, 1, 0)).normalize();
   const yaw = Math.atan2(fwd.x, fwd.z); const box = new THREE.Box3().setFromObject(root), h = box.max.y - box.min.y;
-  const hipsY = B.Hips.getWorldPosition(new THREE.Vector3()).y - box.min.y;
-  GLBH.src[key] = gltf; GLBH.info[key] = { yaw, h, minY: box.min.y, hipsY };
-  /* not: Michelle'in tek klibi dans (SambaDance) — kullanılmaz; başka modellerin klipleri de UYGULANMAZ */
-  const hb = B.Head.getWorldPosition(new THREE.Vector3()), hp = B.Hips.getWorldPosition(new THREE.Vector3()); GLBH.info[key].flip = hb.y < hp.y;
+  const hipsW = W("Hips"), headW = W("Head"), topW = W("HeadTop_End") || headW.clone().add(new THREE.Vector3(0, h * 0.11, 0)), flip = headW.y < hipsW.y;
+  /* her mesh için bölge boyama bilgisi (mesh yerel uzayında) */
+  root.traverse(o => { if (!o.isMesh) return; o.frustumCulled = true; const g = o.geometry; if (!g.boundingSphere) g.computeBoundingSphere(); g.boundingSphere.radius *= 1.6;
+    const inv = new THREE.Matrix4().copy(o.matrixWorld).invert(), loc = p => p.clone().applyMatrix4(inv);
+    const lHips = loc(hipsW), lHead = loc(headW), lTop = loc(topW), up = lTop.clone().sub(lHips).normalize();
+    const nInv = new THREE.Matrix3().getNormalMatrix(inv), lFwd = fwd.clone().applyMatrix3(nInv).normalize(), lLeft = left.clone().applyMatrix3(nInv).normalize();
+    g.computeBoundingBox(); let mn = Infinity; const p = g.attributes.position, v = new THREE.Vector3(); for (let i = 0; i < p.count; i += 7) { v.fromBufferAttribute(p, i); const d = v.dot(up); if (d < mn) mn = d; }
+    const foot = up.clone().multiplyScalar(mn).add(lHips.clone().sub(up.clone().multiplyScalar(lHips.dot(up)))); const H = lTop.clone().sub(foot).dot(up);
+    o.userData.reg = { up: up.toArray(), fwd: lFwd.toArray(), left: lLeft.toArray(), foot: foot.toArray(), center: lHips.toArray(), H, fHead: (lHead.clone().sub(foot).dot(up)) / H }; });
+  GLBH.src[key] = gltf; GLBH.info[key] = { yaw, h, minY: box.min.y, hipsY: hipsW.y - box.min.y, flip };
 }
 function startGLB() {
   if (GLBH.loading || GLBH.ready) return; GLBH.loading = true; glbStatus("⏳ Gerçek 3D karakterler yükleniyor...");
   if (typeof GLTFX === "undefined" || !GLTFX.GLTFLoader) { GLBH.failed = true; glbStatus("⚠ 3D yükleyici yok: basit karakterler"); return; }
-  loadOne(GLB_URLS.f, 0).then(f => {
-    try { prepSource("f", f); GLBH.src.m = GLBH.src.f; GLBH.info.m = GLBH.info.f; GLBH.ready = true; GLBH.loading = false; glbStatus("✓ Gerçek iskeletli 3D karakterler hazır"); onGLBReady(); }
-    catch (e) { GLBH.failed = true; GLBH.loading = false; glbStatus("⚠ Model uyumsuz: basit karakterler"); console.warn(e); }
-  }).catch(e => { GLBH.failed = true; GLBH.loading = false; glbStatus("⚠ İnternet/CDN yok: basit karakterler kullanılıyor"); });
+  Promise.all([loadOne(GLB_URLS.m, 0).catch(() => null), loadOne(GLB_URLS.f, 0).catch(() => null)]).then(([m, f]) => {
+    try { if (m) prepSource("m", m); if (f) prepSource("f", f); if (!m && !f) throw new Error("yok"); if (!m) { GLBH.src.m = GLBH.src.f; GLBH.info.m = GLBH.info.f; } if (!f) { GLBH.src.f = GLBH.src.m; GLBH.info.f = GLBH.info.m; }
+      GLBH.ready = true; GLBH.loading = false; glbStatus("✓ Gerçek iskeletli 3D karakterler hazır (erkek + kız)"); onGLBReady(); }
+    catch (e) { GLBH.failed = true; GLBH.loading = false; glbStatus("⚠ İnternet/CDN yok: basit karakterler kullanılıyor"); console.warn(e); }
+  });
 }
 const _gv1 = new THREE.Vector3(), _gv2 = new THREE.Vector3(), _gv3 = new THREE.Vector3(), _gq1 = new THREE.Quaternion(), _gq2 = new THREE.Quaternion(), _gq3 = new THREE.Quaternion(), _gq4 = new THREE.Quaternion();
-/* bir kemiği, karakter yönüne göre verilen doğrultuya çevir */
+/* bir kemiği, karakter yönüne göre verilen doğrultuya çevir (iskelet eksenlerinden bağımsız) */
 function aimBone(ch, name, x, y, z, w) {
   const b = ch.B[name], c = ch.B[AIM_CHILD[name]]; if (!b || !c) return; b.updateMatrixWorld(true);
   b.getWorldPosition(_gv1); c.getWorldPosition(_gv2); _gv2.sub(_gv1); if (_gv2.lengthSq() < 1e-10) return; _gv2.normalize();
@@ -7424,83 +7450,86 @@ function aimBone(ch, name, x, y, z, w) {
   _gq1.setFromUnitVectors(_gv2, _gv3); if (w !== undefined && w < 1) _gq1.slerp(_gq2.identity(), 1 - w);
   b.getWorldQuaternion(_gq2); _gq1.multiply(_gq2); b.parent.getWorldQuaternion(_gq3).invert(); b.quaternion.copy(_gq3.multiply(_gq1)); b.updateMatrixWorld(true);
 }
-/* kemiği karakterin dikey ekseni etrafında çevir (baş çevirme / etrafa bakınma) */
-function twistBone(ch, name, yaw) { const b = ch.B[name]; if (!b || !yaw) return; b.updateMatrixWorld(true); ch.g.getWorldQuaternion(_gq4); _gv3.set(0, 1, 0).applyQuaternion(_gq4); _gq1.setFromAxisAngle(_gv3, yaw); b.getWorldQuaternion(_gq2); _gq1.multiply(_gq2); b.parent.getWorldQuaternion(_gq3).invert(); b.quaternion.copy(_gq3.multiply(_gq1)); b.updateMatrixWorld(true); }
-/* kıyafet / saç / ten ayrı renklendirme (tek dokulu modelde gölge korunarak, piksel tonuna göre) */
-function recolorMat(m, o) { const mm = m.clone(); const cloth = new THREE.Color(o.teacher ? 0x3d4452 : (o.shirt || 0x3a7bd5)), pants = new THREE.Color(o.pants || (o.teacher ? 0x2a2f38 : 0x2d3446)), hair = new THREE.Color(o.hair || 0x2b1d14), skin = new THREE.Color(o.skin || 0xe0ac80);
-  mm.userData.rc = { uCloth: { value: cloth }, uPants: { value: pants }, uHair: { value: hair }, uSkin: { value: skin } };
-  mm.onBeforeCompile = sh => { Object.assign(sh.uniforms, mm.userData.rc); sh.fragmentShader = "uniform vec3 uCloth; uniform vec3 uPants; uniform vec3 uHair; uniform vec3 uSkin;\n" + sh.fragmentShader.replace("#include <map_fragment>", `#include <map_fragment>
-    { vec3 c = diffuseColor.rgb; float mx = max(c.r, max(c.g, c.b)), mn = min(c.r, min(c.g, c.b)); float sat = (mx - mn) / (mx + 1e-4); float lum = dot(c, vec3(0.299, 0.587, 0.114));
-      float hue = 0.0; if (mx - mn > 1e-4) { if (mx == c.r) hue = mod((c.g - c.b) / (mx - mn), 6.0) / 6.0; else if (mx == c.g) hue = ((c.b - c.r) / (mx - mn) + 2.0) / 6.0; else hue = ((c.r - c.g) / (mx - mn) + 4.0) / 6.0; }
-      bool isSkin = hue > 0.0 && hue < 0.14 && sat > 0.18 && sat < 0.7 && lum > 0.22 && c.r > c.b + 0.08;
-      if (isSkin) { diffuseColor.rgb = mix(c, uSkin * (lum / 0.55), 0.55); }
-      else if (lum < 0.14) { diffuseColor.rgb = uHair * (0.35 + lum * 4.5); }
-      else { float sh = smoothstep(0.0, 1.0, lum * 1.35); vec3 tgt = lum < 0.3 ? mix(uPants, uCloth, smoothstep(0.14, 0.3, lum)) : uCloth; diffuseColor.rgb = mix(c, tgt * (0.25 + sh), 0.82); } }`); };
-  mm.customProgramCacheKey = () => "sonhafta-recolor"; return mm; }
-/* kliplere ihtiyaç duymayan yumuşak bekleme (nefes) ve yürüme pozları */
-function idleAims(ch, t) { const br = Math.sin(t * 2.1) * 0.02; aimBone(ch, "Spine", 0, 1, br); aimBone(ch, "Spine1", 0, 1, br * 1.5); aimBone(ch, "Spine2", 0, 1, -0.02 + br);
-  aimBone(ch, "LeftArm", 0.16 + br, -1, 0.04); aimBone(ch, "RightArm", -0.16 - br, -1, 0.04); aimBone(ch, "LeftForeArm", 0.05, -1, 0.22); aimBone(ch, "RightForeArm", -0.05, -1, 0.22);
-  aimBone(ch, "LeftUpLeg", 0.03, -1, 0); aimBone(ch, "RightUpLeg", -0.03, -1, 0); aimBone(ch, "LeftLeg", 0, -1, -0.02); aimBone(ch, "RightLeg", 0, -1, -0.02); aimBone(ch, "LeftFoot", 0, -0.45, 1); aimBone(ch, "RightFoot", 0, -0.45, 1); }
-function walkAims(ch, t) { const w = Math.sin(t * 7), k = Math.cos(t * 7); aimBone(ch, "Spine", 0, 1, 0.04); aimBone(ch, "Spine1", 0, 1, 0.05); aimBone(ch, "Spine2", 0, 1, 0.02);
-  aimBone(ch, "LeftUpLeg", 0.02, -1, 0.42 * w); aimBone(ch, "RightUpLeg", -0.02, -1, -0.42 * w); aimBone(ch, "LeftLeg", 0, -1, 0.42 * w - Math.max(0, -k) * 0.6); aimBone(ch, "RightLeg", 0, -1, -0.42 * w - Math.max(0, k) * 0.6); aimBone(ch, "LeftFoot", 0, -0.4, 1); aimBone(ch, "RightFoot", 0, -0.4, 1);
-  aimBone(ch, "LeftArm", 0.15, -1, -0.35 * w); aimBone(ch, "RightArm", -0.15, -1, 0.35 * w); aimBone(ch, "LeftForeArm", 0.05, -1, 0.35 - 0.2 * w); aimBone(ch, "RightForeArm", -0.05, -1, 0.35 + 0.2 * w); }
+/* bölge boyama malzemesi (kıyafet / alt / ayakkabı / ten; orijinal baş gizlenir) */
+function regionMat(m, o, reg) {
+  const mm = new THREE.MeshLambertMaterial({ color: 0xffffff, map: m.map || null }); mm.skinning = true;
+  const C = (h) => new THREE.Color(h), top = o.top || "shirt", bot = o.bottom || "school";
+  const U = { uUp: { value: new THREE.Vector3().fromArray(reg.up) }, uFwd: { value: new THREE.Vector3().fromArray(reg.fwd) }, uLeft: { value: new THREE.Vector3().fromArray(reg.left) }, uFoot: { value: new THREE.Vector3().fromArray(reg.foot) }, uCtr: { value: new THREE.Vector3().fromArray(reg.center) }, uH: { value: reg.H }, uHead: { value: reg.fHead - 0.012 },
+    uTop: { value: C(o.teacher ? 0x3d4452 : (o.shirt || 0xffffff)) }, uBot: { value: C(o.pants || 0x2d3446) }, uSkin: { value: C(o.skin || 0xf1c27d) }, uShoe: { value: C(o.shoe || 0x262626) },
+    uTopT: { value: { shirt: 0, hoodie: 1, tee: 2, sweater: 3, jacket: 4 }[top] || 0 }, uBotT: { value: { jeans: 0, school: 1, track: 2 }[bot] || 0 }, uTex: { value: m.map ? 1 : 0 } };
+  mm.userData.U = U;
+  mm.onBeforeCompile = sh => { Object.assign(sh.uniforms, U);
+    sh.vertexShader = "varying vec3 vBind;\n" + sh.vertexShader.replace("#include <begin_vertex>", "#include <begin_vertex>\n vBind = position;");
+    sh.fragmentShader = "varying vec3 vBind; uniform vec3 uUp, uFwd, uLeft, uFoot, uCtr, uTop, uBot, uSkin, uShoe; uniform float uH, uHead, uTopT, uBotT, uTex;\n" + sh.fragmentShader.replace("#include <map_fragment>", `#include <map_fragment>
+    { vec3 rp = vBind - uFoot; float f = dot(rp, uUp) / uH; vec3 cp = vBind - uCtr; float x = dot(cp, uLeft) / uH, z = dot(cp, uFwd) / uH; vec3 lat = cp - uUp * dot(cp, uUp); float d = length(lat) / uH; float ax = abs(x);
+      if (f > uHead) discard;
+      float tl = uTex > 0.5 ? clamp(dot(diffuseColor.rgb, vec3(0.299, 0.587, 0.114)) * 1.6, 0.55, 1.15) : 1.0;
+      vec3 col; bool isArm = f > 0.62 && ax > 0.13;
+      if (isArm) { float sleeve = uTopT > 1.5 && uTopT < 2.5 ? 0.21 : 0.39; if (ax < sleeve) { col = uTop; if (uTopT > 2.5 && uTopT < 3.5 && ax > sleeve - 0.02) col *= 0.8; } else col = uSkin; }
+      else if (f < 0.045) { col = uShoe; if (f < 0.012) col = vec3(0.92); }
+      else if (f < 0.47) { col = uBot; if (uBotT < 0.5) { col *= 0.9 + 0.1 * fract(sin(dot(vBind.xy, vec2(91.3, 47.7))) * 4375.5); if (abs(ax - 0.055) < 0.004 && f > 0.25) col = vec3(0.85, 0.6, 0.25); }
+        else if (uBotT > 1.5 && ax > 0.085 && ax < 0.1) col = vec3(0.95); if (f > 0.455) col = vec3(0.12); }
+      else if (f < uHead - 0.045) { col = uTop; float cz = z;
+        if (uTopT < 0.5) { if (f > uHead - 0.075 && cz > 0.0) col = vec3(0.97); if (ax < 0.006 && cz > 0.0 && f > 0.5) col *= 0.82; }
+        else if (uTopT < 1.5) { if (f > uHead - 0.09 && cz < -0.02) col *= 0.82; if (f > 0.5 && f < 0.6 && cz > 0.0 && ax < 0.06) col *= 0.86; }
+        else if (uTopT < 3.5 && uTopT > 2.5) { if (f < 0.5) col *= 0.82; if (f > uHead - 0.065) col *= 0.85; }
+        else if (uTopT > 3.5) { if (cz > 0.0 && ax < 0.045 && f > 0.62) col = vec3(0.97); if (cz > 0.0 && ax < 0.011 && f > 0.6) col = vec3(0.7, 0.1, 0.1); } }
+      else col = uSkin;
+      diffuseColor.rgb = col * tl; }`); };
+  mm.customProgramCacheKey = () => "sonhafta-region7"; return mm;
+}
+/* kafa kemiğine bağlı, oyunun yüz dokulu başı + saç + aksesuar */
+function attachHead(ch, o) {
+  const hb = ch.B.Head, ht = ch.B.HeadTop_End; if (!hb) return; ch.g.updateMatrixWorld(true);
+  const hp = hb.getWorldPosition(new THREE.Vector3()), tp = ht ? ht.getWorldPosition(new THREE.Vector3()) : hp.clone().add(new THREE.Vector3(0, 0.22, 0)); const ctr = hp.clone().lerp(tp, 0.5);
+  const anchor = new THREE.Object3D(); hb.add(anchor); const ws = hb.getWorldScale(new THREE.Vector3()).x; anchor.position.copy(hb.worldToLocal(ctr.clone()));
+  anchor.quaternion.copy(hb.getWorldQuaternion(new THREE.Quaternion()).invert().multiply(ch.g.getWorldQuaternion(new THREE.Quaternion())));
+  const s = (hp.distanceTo(tp) / 0.27) / ws; anchor.scale.setScalar(s); ch.headAnchor = anchor;
+  const head = new THREE.Group(); anchor.add(head); buildHead(head, o); head.add(ch.wear); ch.head = head;
+}
 function makeGLBChar(o) {
-  const key = "f", src = GLBH.src.f, I = GLBH.info.f;
-  const g = new THREE.Group(), inner = GLTFX.SkeletonUtils.clone(src.scene); const sc = (o.teacher ? 1.76 : (o.girl ? 1.62 : 1.7)) / I.h;
+  const key = o.girl ? "f" : "m", src = GLBH.src[key], I = GLBH.info[key];
+  const g = new THREE.Group(), inner = GLTFX.SkeletonUtils.clone(src.scene); const sc = (o.teacher ? 1.78 : (o.girl ? 1.62 : 1.7)) * (o.hScale || 1) / I.h;
   inner.rotation.set(I.flip ? Math.PI : 0, -I.yaw, 0); inner.scale.setScalar(sc); inner.position.y = I.flip ? (I.minY + I.h) * sc : -I.minY * sc; g.add(inner); /* dik: ayak tabanı y=0 */
-  const B = {}; inner.traverse(n => { if (n.isBone) B[boneName(n.name)] = n; if (n.isMesh) { n.frustumCulled = true; n.material = Array.isArray(n.material) ? n.material.map(m => recolorMat(m, o)) : recolorMat(n.material, o); } });
+  const B = {}; inner.traverse(n => { if (n.isBone) B[boneName(n.name)] = n; if (n.isMesh) { n.frustumCulled = true; const reg = n.userData.reg; if (reg) n.material = Array.isArray(n.material) ? n.material.map(m => regionMat(m, o, reg)) : regionMat(n.material, o, reg); } });
   const ch = { g, inner, B, glb: true, key, sc, I, o, walk: 0, pose: "", ph: Math.random() * 10, mixer: null, act: {}, cur: null, torso: new THREE.Group(), legs: [], arms: [], head: null, wear: new THREE.Group(), pencil: null, book: null, chalk: null };
   ch.torso.position.set(0, 0.49, 0); g.add(ch.torso);
-  /* klipler */ if (GLBH.clips.idle) { ch.mixer = new THREE.AnimationMixer(inner); ch.act.idle = ch.mixer.clipAction(GLBH.clips.idle); if (GLBH.clips.walk) ch.act.walk = ch.mixer.clipAction(GLBH.clips.walk); ch.mixer.update(0); }
-  /* baş aksesuarı bağlantısı (gözlük/şapka): baş kemiğine, ölçek ve yön telafili */
-  const hb = B.Head, ht = B.HeadTop_End; if (hb) { inner.updateMatrixWorld(true); const anchor = new THREE.Object3D(); hb.add(anchor); const hp = hb.getWorldPosition(new THREE.Vector3()), tp = ht ? ht.getWorldPosition(new THREE.Vector3()) : hp.clone().add(new THREE.Vector3(0, 0.2 * sc, 0)); const ctr = hp.clone().lerp(tp, 0.42);
-    const ws = hb.getWorldScale(new THREE.Vector3()).x; anchor.position.copy(hb.worldToLocal(ctr.clone())); const q = hb.getWorldQuaternion(new THREE.Quaternion()).invert().multiply(g.getWorldQuaternion(new THREE.Quaternion())); anchor.quaternion.copy(q); const s = (hp.distanceTo(tp) / 0.33) / ws * 1.05; anchor.scale.setScalar(s); anchor.add(ch.wear); ch.headAnchor = anchor; }
-  ch.icon = mkIcon(g, o.tall || o.teacher ? 2.2 : 2.0);
+  attachHead(ch, o);
+  ch.icon = mkIcon(g, (o.teacher ? 2.2 : 2.0) * (o.hScale || 1));
   if (o.glasses) setWear(ch, o.hat || "none", "nerd"); else setWear(ch, o.hat || "none", o.eyes || "none");
   return ch;
 }
-function glbPlay(ch, name, fade) { if (!ch.mixer || !ch.act[name]) return false; if (ch.cur === name) return true; const a = ch.act[name]; a.reset(); a.time = Math.random() * a.getClip().duration; a.setEffectiveWeight(1); a.play(); if (ch.cur && ch.act[ch.cur]) ch.act[ch.cur].crossFadeTo(a, fade || 0.25, false); ch.cur = name; return true; }
-function glbStop(ch) { if (ch.mixer) { ch.mixer.stopAllAction(); } ch.cur = null; }
-/* ayakta yedek duruş (klip yoksa) */
-function standAims(ch) { aimBone(ch, "Spine", 0, 1, 0); aimBone(ch, "Spine1", 0, 1, 0); aimBone(ch, "Spine2", 0, 1, 0); aimBone(ch, "LeftArm", 0.12, -1, 0); aimBone(ch, "RightArm", -0.12, -1, 0); aimBone(ch, "LeftForeArm", 0.05, -1, 0.15); aimBone(ch, "RightForeArm", -0.05, -1, 0.15); aimBone(ch, "LeftUpLeg", 0, -1, 0); aimBone(ch, "RightUpLeg", 0, -1, 0); aimBone(ch, "LeftLeg", 0, -1, 0); aimBone(ch, "RightLeg", 0, -1, 0); }
+/* yumuşak bekleme (yalnız nefes; baş sabit, karşıya bakar) ve yürüme pozları */
+function idleAims(ch, t) { const br = Math.sin(t * 2.1) * 0.015; aimBone(ch, "Spine", 0, 1, br); aimBone(ch, "Spine1", 0, 1, br * 1.4); aimBone(ch, "Spine2", 0, 1, br); aimBone(ch, "Neck", 0, 1, 0.08); aimBone(ch, "Head", 0, 1, 0.06);
+  aimBone(ch, "LeftArm", 0.17, -1, 0.04); aimBone(ch, "RightArm", -0.17, -1, 0.04); aimBone(ch, "LeftForeArm", 0.06, -1, 0.2); aimBone(ch, "RightForeArm", -0.06, -1, 0.2);
+  aimBone(ch, "LeftUpLeg", 0.03, -1, 0); aimBone(ch, "RightUpLeg", -0.03, -1, 0); aimBone(ch, "LeftLeg", 0, -1, -0.02); aimBone(ch, "RightLeg", 0, -1, -0.02); aimBone(ch, "LeftFoot", 0, -0.45, 1); aimBone(ch, "RightFoot", 0, -0.45, 1); }
+function walkAims(ch, t) { const w = Math.sin(t * 7), k = Math.cos(t * 7); aimBone(ch, "Spine", 0, 1, 0.04); aimBone(ch, "Spine1", 0, 1, 0.05); aimBone(ch, "Spine2", 0, 1, 0.02); aimBone(ch, "Neck", 0, 1, 0.08); aimBone(ch, "Head", 0, 1, 0.06);
+  aimBone(ch, "LeftUpLeg", 0.02, -1, 0.42 * w); aimBone(ch, "RightUpLeg", -0.02, -1, -0.42 * w); aimBone(ch, "LeftLeg", 0, -1, 0.42 * w - Math.max(0, -k) * 0.6); aimBone(ch, "RightLeg", 0, -1, -0.42 * w - Math.max(0, k) * 0.6); aimBone(ch, "LeftFoot", 0, -0.4, 1); aimBone(ch, "RightFoot", 0, -0.4, 1);
+  aimBone(ch, "LeftArm", 0.15, -1, -0.35 * w); aimBone(ch, "RightArm", -0.15, -1, 0.35 * w); aimBone(ch, "LeftForeArm", 0.05, -1, 0.35 - 0.2 * w); aimBone(ch, "RightForeArm", -0.05, -1, 0.35 + 0.2 * w); }
 function seatAims(ch, pose, t, part) {
-  if (part) { if (pose === "sitwrite") aimBone(ch, "RightForeArm", 0.3 + Math.sin(t * 11) * 0.12, -0.08, 1); seatHead(ch, pose, t); return; }
-  const seated = !["stand", "walk", "crouch", "write", "raise"].includes(pose);
-  ch.inner.position.y = seated ? 0.5 - (ch.I.hipsY + ch.I.minY) * ch.sc : -ch.I.minY * ch.sc; ch.inner.position.z = seated ? -0.05 : 0;
-  /* bacaklar: kalça sandalyede, ayak tabanı yerde */
+  if (part) { if (pose === "sitwrite") aimBone(ch, "RightForeArm", 0.3 + Math.sin(t * 11) * 0.12, -0.08, 1); return; }
+  ch.inner.position.y = 0.5 - (ch.I.hipsY + ch.I.minY) * ch.sc; ch.inner.position.z = -0.05;
   aimBone(ch, "LeftUpLeg", 0.06, -0.1, 1); aimBone(ch, "RightUpLeg", -0.06, -0.1, 1); aimBone(ch, "LeftLeg", 0.02, -1, 0.06); aimBone(ch, "RightLeg", -0.02, -1, 0.06); aimBone(ch, "LeftFoot", 0, -0.35, 1); aimBone(ch, "RightFoot", 0, -0.35, 1);
   let sp = 0.22, hd = [0, 0.75, 0.66];
-  if (pose === "sleep") { sp = 1.1; hd = [0.4, -0.1, 1]; }
-  if (pose === "lean") { const s = ch.leanDir || 1; aimBone(ch, "Spine", s * 0.25, 1, 0.15); aimBone(ch, "Spine1", s * 0.35, 1, 0.15); aimBone(ch, "Spine2", s * 0.4, 1, 0.15); hd = [s * 1.0, 0.25, 0.5]; }
-  else if (pose === "paper") { sp = 0.05; hd = [0, 0.95, 0.35]; }
-  else if (pose === "phone") { sp = 0.35; hd = [0, 0.5, 0.9]; }
-  else { aimBone(ch, "Spine", 0, 1, sp * 0.6); aimBone(ch, "Spine1", 0, 1, sp); aimBone(ch, "Spine2", 0, 1, sp * 1.2); }
-  if (pose === "sleep") { aimBone(ch, "Spine", 0, 1, 0.5); aimBone(ch, "Spine1", 0, 0.6, 1); aimBone(ch, "Spine2", 0, 0.3, 1); }
-  /* kollar */
+  if (pose === "sleep") { aimBone(ch, "Spine", 0, 1, 0.5); aimBone(ch, "Spine1", 0, 0.6, 1); aimBone(ch, "Spine2", 0, 0.3, 1); hd = [0.4, -0.1, 1]; }
+  else if (pose === "lean") { const s = ch.leanDir || 1; aimBone(ch, "Spine", s * 0.25, 1, 0.15); aimBone(ch, "Spine1", s * 0.35, 1, 0.15); aimBone(ch, "Spine2", s * 0.4, 1, 0.15); hd = [s * 0.3, 1, 0.3]; }
+  else { if (pose === "paper") { sp = 0.05; hd = [0, 0.95, 0.35]; } else if (pose === "phone") { sp = 0.35; hd = [0, 0.5, 0.9]; } aimBone(ch, "Spine", 0, 1, sp * 0.6); aimBone(ch, "Spine1", 0, 1, sp); aimBone(ch, "Spine2", 0, 1, sp * 1.2); }
   if (pose === "paper") { aimBone(ch, "LeftArm", 0.3, -0.2, 1); aimBone(ch, "RightArm", -0.3, -0.2, 1); aimBone(ch, "LeftForeArm", -0.25, 0.45, 1); aimBone(ch, "RightForeArm", 0.25, 0.45, 1); }
   else if (pose === "phone") { aimBone(ch, "LeftArm", 0.15, -1, 0.35); aimBone(ch, "RightArm", -0.15, -1, 0.35); aimBone(ch, "LeftForeArm", -0.35, -0.1, 1); aimBone(ch, "RightForeArm", 0.35, -0.1, 1); }
   else if (pose === "sleep") { aimBone(ch, "LeftArm", 0.5, -0.3, 1); aimBone(ch, "RightArm", -0.5, -0.3, 1); aimBone(ch, "LeftForeArm", -1, 0, 0.3); aimBone(ch, "RightForeArm", 1, 0, 0.3); }
-  else { aimBone(ch, "LeftArm", 0.12, -0.8, 0.6); aimBone(ch, "RightArm", -0.12, -0.8, 0.6); aimBone(ch, "LeftForeArm", -0.35, -0.05, 1); const wr = pose === "sitwrite" ? Math.sin(t * 11) * 0.12 : 0; aimBone(ch, "RightForeArm", 0.3 + wr, -0.08, 1);
+  else { aimBone(ch, "LeftArm", 0.12, -0.8, 0.6); aimBone(ch, "RightArm", -0.12, -0.8, 0.6); aimBone(ch, "LeftForeArm", -0.35, -0.05, 1); aimBone(ch, "RightForeArm", 0.3, -0.08, 1);
     if (pose === "cover") { aimBone(ch, "LeftArm", 0.45, -0.6, 0.75); aimBone(ch, "LeftForeArm", -1, 0.05, 0.35); }
     if (pose === "sitraise") { aimBone(ch, "RightArm", -0.15, 1, 0.1); aimBone(ch, "RightForeArm", -0.05, 1, 0.2); } }
-  /* baş: kâğıda bakar; ara ara etrafa bakınır (kopya!) */
-  ch._hd = hd; seatHead(ch, pose, t);
+  aimBone(ch, "Neck", hd[0] * 0.4, 1, hd[2] * 0.4); aimBone(ch, "Head", hd[0], hd[1], hd[2]);
 }
-function seatHead(ch, pose, t) { const hd = ch._hd || [0, 0.75, 0.66]; let look = 0; if (pose === "sit" || pose === "sitwrite" || pose === "lean") look = pose === "lean" ? (ch.leanDir || 1) * -0.9 : Math.sin(t * 0.37) * Math.max(0, Math.sin(t * 0.13 + 1)) * 0.9;
-  aimBone(ch, "Neck", hd[0] * 0.4, 1, hd[2] * 0.4); aimBone(ch, "Head", hd[0], hd[1] + Math.abs(look) * 0.3, hd[2]); twistBone(ch, "Head", look); }
 function poseGLB(ch, pose, t, dt) {
   const prev = ch.pose; ch.pose = pose; const seated = !["stand", "walk", "crouch", "write", "raise"].includes(pose);
-  if (seated) { if (ch.cur) glbStop(ch); /* oturan: animasyon karıştırıcı çalışmaz — sabit poz + küçük hareket (60 FPS) */
-    ch._acc = (ch._acc || 0) + (dt || 0); if (prev !== pose || !ch._init) { ch._acc = 0; ch._init = 1; seatAims(ch, pose, t); } else if (ch._acc > 0.1) { ch._acc = 0; seatAims(ch, pose, t, true); } return; }
-  ch.inner.position.y = -ch.I.minY * ch.sc; ch.inner.position.z = 0; ch._init = 0;
-  const want = pose === "walk" ? "walk" : "idle"; const ok = glbPlay(ch, want, 0.3); if (ok) { if (ch.act.walk) ch.act.walk.timeScale = 1; ch.mixer.update(Math.min(dt || 0, 0.05)); } else { ch.walkT = (ch.walkT || 0) + (pose === "walk" ? (dt || 0) : 0); if (pose === "walk") walkAims(ch, ch.walkT); else idleAims(ch, t); }
-  if (ok && ch.clipCover === undefined) { const cl = ch.act[want].getClip(), has = n => ch.B[n] && cl.tracks.some(tr => tr.name.split(".")[0] === ch.B[n].name); ch.clipCover = { arms: has("LeftArm") && has("RightArm"), legs: has("LeftUpLeg") && has("RightUpLeg") }; }
-  if (ok && ch.clipCover && !ch.clipCover.arms) { aimBone(ch, "LeftArm", 0.12, -1, 0.05); aimBone(ch, "RightArm", -0.12, -1, 0.05); aimBone(ch, "LeftForeArm", 0.05, -1, 0.2); aimBone(ch, "RightForeArm", -0.05, -1, 0.2); }
-  if (pose === "stand") { const lk = Math.sin(t * 0.5) * 0.7 * Math.max(0.15, Math.sin(t * 0.21 + 1)); twistBone(ch, "Head", lk); }
-  if (pose === "walk" && ch.o.teacher) twistBone(ch, "Head", Math.sin(t * 0.9) * 0.6);
-  if (pose === "write") { aimBone(ch, "RightArm", -0.25, 0.85, 0.5); aimBone(ch, "RightForeArm", 0.1 + Math.sin(t * 9) * 0.15, 0.7, 0.7); aimBone(ch, "Head", 0, 1.2, 0.5); }
+  if (seated) { ch._acc = (ch._acc || 0) + (dt || 0); if (prev !== pose || !ch._init) { ch._acc = 0; ch._init = 1; seatAims(ch, pose, t); } else if (ch._acc > 0.1) { ch._acc = 0; seatAims(ch, pose, t, true); } return; }
+  ch.inner.position.y = ch.I.flip ? (ch.I.minY + ch.I.h) * ch.sc : -ch.I.minY * ch.sc; ch.inner.position.z = 0; ch._init = 0;
+  ch.walkT = (ch.walkT || 0) + (pose === "walk" ? (dt || 0) : 0); if (pose === "walk") walkAims(ch, ch.walkT); else idleAims(ch, t);
+  if (pose === "write") { aimBone(ch, "RightArm", -0.25, 0.85, 0.5); aimBone(ch, "RightForeArm", 0.1 + Math.sin(t * 9) * 0.15, 0.7, 0.7); }
   if (pose === "raise") { aimBone(ch, "RightArm", -0.15, 1, 0.05); aimBone(ch, "RightForeArm", -0.05 + Math.sin(t * 14) * 0.15, 1, 0.1); }
-  if (pose === "crouch") { ch.inner.position.y = -ch.I.minY * ch.sc - 0.38; aimBone(ch, "LeftUpLeg", 0.05, -0.3, 1); aimBone(ch, "RightUpLeg", -0.05, -0.3, 1); aimBone(ch, "LeftLeg", 0, -1, -0.5); aimBone(ch, "RightLeg", 0, -1, -0.5); aimBone(ch, "Spine1", 0, 1, 0.5); }
+  if (pose === "crouch") { ch.inner.position.y -= 0.38; aimBone(ch, "LeftUpLeg", 0.05, -0.3, 1); aimBone(ch, "RightUpLeg", -0.05, -0.3, 1); aimBone(ch, "LeftLeg", 0, -1, -0.5); aimBone(ch, "RightLeg", 0, -1, -0.5); aimBone(ch, "Spine1", 0, 1, 0.5); }
   if (ch.o.teacher && (pose === "stand" || pose === "walk")) { aimBone(ch, "LeftArm", 0.1, -0.7, 0.7); aimBone(ch, "LeftForeArm", -0.5, 0.35, 1); }
 }
 
@@ -7608,10 +7637,11 @@ function seatOf(slot) { return SEATS[TEAM_SEATS[slot]]; }
 function teamList() { const L = G.roster.slice(0, 4); return L; }
 
 /* ---------------- ROSTER (lobi) ---------------- */
-function myWear() { return { hat: SV.wear.hat, eyes: SV.wear.eyes, shirt: SV.wear.shirt }; }
+function myWear() { return normWear(SV.wear); }
+const BOT_WEAR = [{ gender: "m", skin: 1, eye: 0, height: 2, top: "hoodie", topC: 3, bottom: "jeans", botC: 1, hat: "blackcap", eyes: "none", hair: "short", hairC: 0 }, { gender: "f", skin: 0, eye: 3, height: 1, top: "tee", topC: 7, bottom: "track", botC: 0, hat: "none", eyes: "none", hair: "ponytail", hairC: 2 }, { gender: "m", skin: 2, eye: 1, height: 1, top: "sweater", topC: 6, bottom: "school", botC: 2, hat: "none", eyes: "nerd", hair: "curly", hairC: 1 }];
 function buildRoster() { /* kurucu: insanlar + 3'e tamamlayan botlar */
   const hum = [{ key: "me", name: SV.name || "Ben", wear: myWear(), bot: false }]; for (const [k, P2] of NET.peers) if (P2.info) hum.push({ key: k, name: P2.info.name, wear: P2.info.wear, bot: false });
-  const r = hum.slice(0, 4); let b = 0; while (r.length < 3) { r.push({ key: null, name: BOT_NAMES[b] + " 🤖", wear: { hat: pick(["none", "cap", "beanie"]), eyes: pick(["none", "none", "nerd"]), shirt: (b * 3 + 2) % SHIRTS.length }, bot: true }); b++; }
+  const r = hum.slice(0, 4); let b = 0; while (r.length < 3) { r.push({ key: null, name: BOT_NAMES[b] + " 🤖", wear: BOT_WEAR[b % BOT_WEAR.length], bot: true }); b++; }
   G.roster = r; return r; }
 function sendRoster() { if (!NET.isHost) return; buildRoster(); const list = G.roster.map(e => ({ key: e.key === "me" ? "host" : e.key, name: e.name, wear: e.wear, bot: e.bot })); netBroadcast({ t: "roster", list, day: SV.day, grades: SV.grades, code: NET.code }); uiRoster(); }
 
@@ -7631,12 +7661,12 @@ function setupExamScene(ex) {
   clearChars(); if (typeof GLBH !== "undefined") GLBH.count = 0; let s = 7;
   const rnd = () => { s = (s * 9301 + 49297) % 233280; return s / 233280; };
   const pk = a => a[Math.floor(rnd() * a.length)];
-  /* öğretmen */ G.teacherCh = addChar({ teacher: true, skin: 0xe8b98f, shirt: 0x4e5866, pants: 0x3b404a, hair: 0x8a8a8a, bald: true, hairStyle: "bald", top: "jacket", mustache: true, glasses: true, tall: true, girl: false, eye: 0, brow: 1, shoe: 0x3e2723 }); G.teacherCh.paper = part(GEO.box, M(0xf4f1e6), 0.62, 0.42, 0.01, 0, 0.42, 0.42, G.teacherCh.torso); G.teacherCh.paper.visible = false;
+  /* öğretmen */ G.teacherCh = addChar({ teacher: true, skin: 0xf1c27d, shirt: 0x3d4452, pants: 0x2a2f38, hair: 0x8a8a8a, bald: true, hairStyle: "bald", top: "jacket", bottom: "school", mustache: true, glasses: true, tall: true, girl: false, eye: 0, brow: 1, shoe: 0x3e2723 }); G.teacherCh.paper = part(GEO.box, M(0xf4f1e6), 0.62, 0.42, 0.01, 0, 0.42, 0.42, G.teacherCh.torso); G.teacherCh.paper.visible = false;
   G.teacherCh.cone = new THREE.Mesh(new THREE.CircleGeometry(1, 28, -Math.PI / 2 - 0.62, 1.24), new THREE.MeshBasicMaterial({ color: 0xffd84a, transparent: true, opacity: 0.2, depthWrite: false, side: THREE.DoubleSide })); G.teacherCh.cone.geometry.rotateX(-Math.PI / 2); G.teacherCh.cone.position.y = 0.03; G.teacherCh.cone.renderOrder = 2; W.room.add(G.teacherCh.cone);
-  /* takım */ ex.roster.forEach((e, i) => { const seat = seatOf(i); const c = addChar({ skin: SKINS[(i * 2 + 1) % SKINS.length], shirt: SHIRTS[e.wear.shirt % SHIRTS.length], hair: HAIRS[(i * 3) % HAIRS.length], hairStyle: ["short", "ponytail", "curly", "long"][i % 4], top: ["polo", "sweat", "tee", "polo"][i % 4], eye: i % 4, hat: e.wear.hat, eyes: e.wear.eyes }, seat); c.slot = i; const tag = nameTag(e.name, i === G.me ? "#7dffa0" : "#ffd84a"); tag.position.y = 2.25; c.g.add(tag); c.tag = tag; G.slotCh[i] = c; if (i === G.me) c.g.visible = false; });
-  /* inekler */ for (const ik of ex.inek) { const seat = SEATS[ik.seat]; const c = addChar({ skin: pk(SKINS), shirt: pk([0xe8e2d0, 0xbcd4e6, 0xd7ccc8]), hair: pk(HAIRS), glasses: true, hairStyle: ik.name === "Burak" ? "side" : (ik.name === "Ayşe" ? "bun" : "ponytail"), top: ik.name === "Burak" ? "polo" : "sweat" }, seat); c.inek = ik; const tag = nameTag("🤓 " + ik.name, "#9fd6ff"); tag.position.y = 2.1; tag.scale.multiplyScalar(0.8); c.g.add(tag); G.inekCh[ik.seat] = c; W.covers[ik.seat].visible = ik.cover; }
-  /* ispiyoncu */ if (ex.snitch) { const seat = SEATS[SNITCH_SEAT]; G.snitchCh = addChar({ skin: 0xf5d6bd, shirt: 0xff7aa8, hair: 0xc0392b, hairStyle: "curly", top: "polo", hat: "none", eyes: "nerd" }, seat); const tag = nameTag("🙋 İspiyoncu", "#ff9a9a"); tag.position.y = 2.1; tag.scale.multiplyScalar(0.8); G.snitchCh.g.add(tag); }
-  /* diğer öğrenciler (dekor) */ for (const seat of SEATS) { if (TEAM_SEATS.slice(0, ex.roster.length).includes(seat.i) || INEK_SEATS.includes(seat.i) || EMPTY_SEATS.includes(seat.i) || (ex.snitch && seat.i === SNITCH_SEAT)) continue; const hsN = pk(["short", "long", "ponytail", "curly", "side", "bun", "short"]); const c = addChar({ skin: pk(SKINS), shirt: pk(SHIRTS), hair: pk(HAIRS), hairStyle: hsN, top: pk(["polo", "sweat", "tee"]), eye: Math.floor(rnd() * 4), hat: rnd() < 0.12 ? "beanie" : "none" }, seat); c.npc = { sleepy: rnd() < 0.3, ph: rnd() * 10 }; G.npcCh.push(c); }
+  /* takım */ ex.roster.forEach((e, i) => { const seat = seatOf(i); const c = addChar(wearOpts(e.wear), seat); c.slot = i; const tag = nameTag(e.name, i === G.me ? "#7dffa0" : "#ffd84a"); tag.position.y = 2.25; c.g.add(tag); c.tag = tag; G.slotCh[i] = c; if (i === G.me) c.g.visible = false; });
+  /* inekler */ for (const ik of ex.inek) { const seat = SEATS[ik.seat]; const iw = randomWear(rnd, ik.name === "Burak" ? "m" : "f"); iw.eyes = "nerd"; iw.top = ik.name === "Burak" ? "shirt" : "sweater"; const c = addChar(Object.assign(wearOpts(iw), { glasses: true }), seat); c.inek = ik; const tag = nameTag("🤓 " + ik.name, "#9fd6ff"); tag.position.y = 2.1; tag.scale.multiplyScalar(0.8); c.g.add(tag); G.inekCh[ik.seat] = c; W.covers[ik.seat].visible = ik.cover; }
+  /* ispiyoncu */ if (ex.snitch) { const seat = SEATS[SNITCH_SEAT]; G.snitchCh = addChar(wearOpts({ gender: "m", skin: 0, eye: 2, height: 0, top: "shirt", topC: 7, bottom: "school", botC: 0, hat: "none", eyes: "nerd", hair: "curly", hairC: 5 }), seat); const tag = nameTag("🙋 İspiyoncu", "#ff9a9a"); tag.position.y = 2.1; tag.scale.multiplyScalar(0.8); G.snitchCh.g.add(tag); }
+  /* diğer öğrenciler (dekor) */ for (const seat of SEATS) { if (TEAM_SEATS.slice(0, ex.roster.length).includes(seat.i) || INEK_SEATS.includes(seat.i) || EMPTY_SEATS.includes(seat.i) || (ex.snitch && seat.i === SNITCH_SEAT)) continue; const c = addChar(wearOpts(randomWear(rnd)), seat); c.npc = { sleepy: rnd() < 0.3, ph: rnd() * 10 }; G.npcCh.push(c); }
   /* kâğıtlar ve kitap */ W.papers.forEach((p, i) => p.visible = !EMPTY_SEATS.includes(i)); for (let i = 0; i < W.covers.length; i++) if (!INEK_SEATS.includes(i)) W.covers[i].visible = false;
   const bs = BOOK_SPOTS[ex.book]; W.book.position.set(bs[0], bs[2] + 0.04, bs[1]); W.book.visible = true; W.keyGlow.visible = !!ex.key;
 }
@@ -7922,7 +7952,7 @@ function enterHub() {
   G.state = "hub"; G.ex = null; clearChars(); for (const p of G.proj) W.room.remove(p.m); G.proj = []; W.room.visible = false; W.hall.visible = true; scene.background.setHex(0xf1e6cf);
   if (NET.isHost) { buildRoster(); sendRoster(); netBroadcast({ t: "hub" }); } showScreen("hub"); uiRoster(); uiWardrobe();
 }
-function hallChars() { for (const c of HALL.chars) W.hall.remove(c.g); HALL.chars = []; GLBH.count = 0; const L = G.roster; const n = L.length; L.forEach((e, i) => { const c = makeChar({ skin: SKINS[(i * 2 + 1) % SKINS.length], shirt: SHIRTS[(e.wear.shirt || 0) % SHIRTS.length], hair: HAIRS[(i * 3) % HAIRS.length], hairStyle: ["short", "ponytail", "curly", "long"][i % 4], top: ["polo", "sweat", "tee", "polo"][i % 4], eye: i % 4, hat: e.wear.hat, eyes: e.wear.eyes, hq: true }); c.g.position.set((i - (n - 1) / 2) * 1.25, 0, 0); c.g.rotation.y = -0.15 * (i - (n - 1) / 2); const t = nameTag(e.name, (NET.isHost ? e.key === "me" : e.key === NET.myId) ? "#7dffa0" : "#ffd84a"); t.position.y = 2.15; c.g.add(t); c.ph = i * 1.7; W.hall.add(c.g); HALL.chars.push(c); }); }
+function hallChars() { for (const c of HALL.chars) W.hall.remove(c.g); HALL.chars = []; GLBH.count = 0; const L = G.roster; const n = L.length; L.forEach((e, i) => { const mine = NET.isHost ? e.key === "me" : e.key === NET.myId; const c = makeChar(Object.assign(wearOpts(mine ? SV.wear : e.wear), { hq: true })); c.g.position.set((i - (n - 1) / 2) * 1.25, 0, 0); c.g.rotation.y = 0; const t = nameTag(e.name, mine ? "#7dffa0" : "#ffd84a"); t.position.y = 2.15 * (c.o.hScale || 1); c.g.add(t); c.ph = i * 1.7; W.hall.add(c.g); HALL.chars.push(c); }); }
 function uiRoster() {
   if (G.state !== "hub") return; const L = G.roster, day = NET.isHost ? SV.day : (G.hostDay || 0), grades = NET.isHost ? SV.grades : (G.hostGrades || []);
   $("plist").innerHTML = L.map((e, i) => `<div class="pl ${e.bot ? "bot" : ""}"><b>${i + 1}.</b> ${esc(e.name)} ${e.key === "me" || e.key === "host" ? "<i>👑 kurucu</i>" : ""}${e.bot ? "<i>yapay zekâ</i>" : ""}</div>`).join("");
@@ -7933,13 +7963,25 @@ function uiRoster() {
   $("waitTxt").style.display = NET.isHost ? "none" : ""; hallChars();
 }
 function esc(s) { return String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c])); }
-function uiWardrobe() {
-  const mk = (kind, arr) => arr.map(([id, lb]) => { const own = FREE.includes(id) || SV.unlocked.includes(id); const on = SV.wear[kind] === id; return `<button class="wb ${on ? "on" : ""} ${own ? "" : "lock"}" data-k="${kind}" data-id="${id}">${own ? lb : "🔒 " + lb.replace(/[^\wçğıöşüÇĞİÖŞÜ ]/g, "").trim()}</button>`; }).join("");
-  $("wHat").innerHTML = mk("hat", WEAR.hat); $("wEyes").innerHTML = mk("eyes", WEAR.eyes); $("wShirt").innerHTML = SHIRTS.map((c, i) => `<button class="sw ${SV.wear.shirt === i ? "on" : ""}" data-i="${i}" style="background:#${c.toString(16).padStart(6, "0")}"></button>`).join("");
-  for (const b of document.querySelectorAll(".wb")) b.onclick = () => { if (b.classList.contains("lock")) { toast("🔒 Sınavları geçerek açılır!"); return; } SV.wear[b.dataset.k] = b.dataset.id; persist(); wearChanged(); };
-  for (const b of document.querySelectorAll(".sw")) b.onclick = () => { SV.wear.shirt = +b.dataset.i; persist(); wearChanged(); };
+function uiWardrobe() { /* v.7 kapsamlı gardırop: cinsiyet, ten, göz, boy, üst/alt kombin + renk, saç modeli/rengi, şapka, gözlük */
+  const w = SV.wear, hx = c => "#" + c.toString(16).padStart(6, "0");
+  const btns = (k, arr, lockable) => arr.map(([id, lb]) => { const own = !lockable || FREE.includes(id) || SV.unlocked.includes(id); return `<button class="wb ${w[k] === id ? "on" : ""} ${own ? "" : "lock"}" data-k="${k}" data-v="${id}">${own ? lb : "🔒 " + lb}</button>`; }).join("");
+  const idx = (k, arr) => arr.map(([lb], i) => `<button class="wb ${w[k] === i ? "on" : ""}" data-k="${k}" data-n="${i}">${lb}</button>`).join("");
+  const sw = (k, cols) => cols.map((c, i) => `<button class="sw ${w[k] === i ? "on" : ""}" data-k="${k}" data-n="${i}" style="background:${hx(c)}"></button>`).join("");
+  $("wardrobe").innerHTML = `<b>Cinsiyet</b><div class="wrow">${btns("gender", [["m", "👦 Erkek"], ["f", "👧 Kız"]])}</div>
+    <b>Ten rengi</b><div class="wrow">${SKIN_T.map(([lb, c], i) => `<button class="wb ${w.skin === i ? "on" : ""}" data-k="skin" data-n="${i}"><i class="dot" style="background:${hx(c)}"></i>${lb}</button>`).join("")}</div>
+    <b>Göz rengi</b><div class="wrow">${idx("eye", EYE_T)}</div>
+    <b>Boy</b><div class="wrow">${idx("height", HEIGHT_T)}</div>
+    <b>Üst</b><div class="wrow">${btns("top", TOP_T)}</div><div class="wrow">${sw("topC", TOPC)}</div>
+    <b>Alt</b><div class="wrow">${btns("bottom", BOT_T)}</div><div class="wrow">${sw("botC", BOTC)}</div>
+    <b>Saç modeli</b><div class="wrow">${btns("hair", HAIR_T)}</div><b>Saç rengi</b><div class="wrow">${sw("hairC", HAIRC)}</div>
+    <b>Şapka</b><div class="wrow">${btns("hat", WEAR.hat, true)}</div>
+    <b>Gözlük</b><div class="wrow">${btns("eyes", WEAR.eyes, true)}</div>`;
+  for (const b of $("wardrobe").querySelectorAll("button")) b.onclick = () => { if (b.classList.contains("lock")) { toast("🔒 Sınavları geçerek açılır!"); return; } const k = b.dataset.k; if (b.dataset.n !== undefined) w[k] = +b.dataset.n; else w[k] = b.dataset.v;
+    if (k === "gender") { const mh = ["short", "side", "curly"]; if (w.gender === "f" && mh.includes(w.hair)) w.hair = "ponytail"; if (w.gender === "m" && !mh.includes(w.hair)) w.hair = "short"; }
+    SV.wear = normWear(w); persist(); wearChanged(); };
 }
-function wearChanged() { sfx.click(); uiWardrobe(); if (NET.isHost) sendRoster(); else { netToHost({ t: "wear", wear: myWear(), name: SV.name }); } }
+function wearChanged() { sfx.click(); uiWardrobe(); if (NET.isHost) sendRoster(); else { netToHost({ t: "wear", wear: myWear(), name: SV.name }); hallChars(); } }
 $("bStart").onclick = () => { if (!NET.isHost) return; audio(); const d = SV.sel != null && SV.sel <= SV.day ? SV.sel : SV.day; const keep = SV.day; SV.day = d; buildRoster(); const ex = genExam(d); SV.day = keep; netBroadcast({ t: "start", ex }); beginExam(ex); };
 $("bLeave").onclick = () => leaveRoom();
 
@@ -8009,7 +8051,7 @@ function loop(now) {
   requestAnimationFrame(loop); const dt = clamp((now - last) / 1000, 0, 0.05); last = now; G.t += dt; fpsA += dt; fpsN++; if (fpsA > 1) { G.fps = Math.round(fpsN / fpsA); fpsA = 0; fpsN = 0; }
   try {
     if (G.state === "exam" || G.state === "ending") { if (G.state === "exam") playerTick(dt); else { camera.position.set(P.x, eyeH(), P.z); camera.rotation.set(P.pitch, P.yaw, 0); } if (NET.isHost && G.state === "exam") hostTick(dt); else if (!NET.isHost) { V.left -= dt * 0; } visualTick(dt); tickProj(dt); hudTick(); }
-    else if (G.state === "hub" || G.state === "menu" || G.state === "result") { const H2 = W.hall; if (G.state === "hub") { camera.position.set(Math.sin(G.t * 0.15) * 0.45, 1.42, 40 + 3.55); camera.lookAt(0, 1.3, 38.8); for (const c of HALL.chars) { c.walk += dt * 2; poseChar(c, "stand", G.t + c.ph, dt); c.g.rotation.y = Math.sin(G.t * 0.35 + c.ph) * 0.22; } if (HALL.bulbs) HALL.bulbs.material.color.setHSL(0.13, 1, 0.75 + Math.sin(G.t * 3) * 0.1); } else { W.room.visible = true; menuTick(dt); } }
+    else if (G.state === "hub" || G.state === "menu" || G.state === "result") { const H2 = W.hall; if (G.state === "hub") { camera.position.set(Math.sin(G.t * 0.15) * 0.45, 1.42, 40 + 3.55); camera.lookAt(0, 1.3, 38.8); for (const c of HALL.chars) { c.walk += dt * 2; poseChar(c, "stand", G.t + c.ph, dt); c.g.rotation.y = 0; } if (HALL.bulbs) HALL.bulbs.material.color.setHSL(0.13, 1, 0.75 + Math.sin(G.t * 3) * 0.1); } else { W.room.visible = true; menuTick(dt); } }
     if (W.fanRot) W.fanRot.rotation.y += dt * 5;
     const wantFog = G.state === "hub" ? HALL.fog : null; if (scene.fog !== wantFog) scene.fog = wantFog || null;
     renderer.render(scene, camera);
