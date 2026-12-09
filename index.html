@@ -6852,7 +6852,7 @@ return { GLTFLoader: __M['GLTFLoader.js'].GLTFLoader, SkeletonUtils: __M['Skelet
    uzak/iç nesneler gizli, tek sahne, Lambert malzeme.
    ===================================================================== */
 "use strict";
-const VER = "v.7";
+const VER = "v.8";
 const $ = id => document.getElementById(id);
 const IS_TOUCH = (typeof matchMedia === "function" && matchMedia("(pointer:coarse)").matches) || ("ontouchstart" in window);
 const IS_PHONE = IS_TOUCH && Math.min(screen.width, screen.height) < 820;
@@ -6893,13 +6893,14 @@ const HEIGHT_T = [["Kısa", 0.93], ["Orta", 1], ["Uzun", 1.07]];
 const TOP_T = [["shirt", "Okul Gömleği"], ["hoodie", "Hoodie"], ["tee", "Tişört"], ["sweater", "Kazak"]];
 const BOT_T = [["jeans", "Kot Pantolon"], ["school", "Okul Pantolonu"], ["track", "Eşofman"]];
 const TOPC = [0xf5f5f5, 0x3a7bd5, 0xe0484f, 0x3fb56b, 0xf2b632, 0x8e5bd6, 0x2fb7c4, 0xff7aa8, 0x5a6270, 0x1d2d50];
-const BOTC = [0x2d3446, 0x3b5b8c, 0x5a5a5a, 0x222222, 0x6d4c41, 0x2e7d32];
+const BOTC = [0x2d3446, 0x1f3554, 0x3b5b8c, 0x8fb8de, 0x5a5a5a, 0x1b1b1b, 0x6d4c41, 0x2e7d32];
 const HAIR_T = [["short", "Kısa"], ["side", "Yan Ayrık"], ["curly", "Kıvırcık"], ["ponytail", "At Kuyruğu"], ["long", "Uzun"], ["wavy", "Dalgalı"], ["braid", "Örgü"], ["bun", "Topuz"]];
-const HAIRC = [0x1a1110, 0x3b2414, 0x6b4423, 0xa8763e, 0xd9b25a, 0x8d2c1c];
-const WEAR_DEF = { gender: "m", skin: 0, eye: 0, height: 1, top: "shirt", topC: 1, bottom: "school", botC: 0, hat: "none", eyes: "none", hair: "short", hairC: 1 };
+const HAIRC = [0x1c1c1c, 0x3b2414, 0x6f4e37, 0xa8763e, 0xe6be8a, 0x8d3b24];
+const WEAR_DEF = { gender: "m", skin: 0, eye: 0, height: 1, top: "tee", topC: 9, bottom: "jeans", botC: 1, hat: "none", eyes: "none", hair: "short", hairC: 2 };
 function normWear(w) { w = Object.assign({}, WEAR_DEF, w || {}); if (w.shirt !== undefined && w.topC === undefined) w.topC = w.shirt; for (const [k, n] of [["skin", 3], ["eye", 4], ["height", 3], ["topC", TOPC.length], ["botC", BOTC.length], ["hairC", HAIRC.length]]) w[k] = clamp(Math.floor(+w[k] || 0), 0, n - 1); return w; }
 function wearOpts(w) { w = normWear(w); return { girl: w.gender === "f", skin: SKIN_T[w.skin][1], eye: EYE_T[w.eye][1], hScale: HEIGHT_T[w.height][1], top: w.top, shirt: TOPC[w.topC], bottom: w.bottom, pants: BOTC[w.botC], hat: w.hat, eyes: w.eyes, hairStyle: w.hair, hair: HAIRC[w.hairC], smile: 1, freckle: false }; }
 function randomWear(rnd, gender) { const r = rnd || Math.random, pk = a => a[Math.floor(r() * a.length)], g = gender || (r() < 0.5 ? "m" : "f"); return { gender: g, skin: Math.floor(r() * 3), eye: Math.floor(r() * 4), height: Math.floor(r() * 3), top: pk(["shirt", "hoodie", "tee", "sweater"]), topC: Math.floor(r() * TOPC.length), bottom: pk(["jeans", "school", "track"]), botC: Math.floor(r() * BOTC.length), hat: r() < 0.12 ? pk(["beanie", "blackcap", "cap"]) : "none", eyes: r() < 0.12 ? "nerd" : "none", hair: g === "m" ? pk(["short", "side", "curly"]) : pk(["ponytail", "long", "wavy", "braid", "bun"]), hairC: Math.floor(r() * HAIRC.length) }; }
+if (SV.wearV !== 8) { SV.wear = Object.assign({}, WEAR_DEF); SV.wearV = 8; } /* v.8: başlangıç görünümü (Salih: lacivert tişört + koyu kot, erkek) */
 SV.wear = normWear(SV.wear);
 const SHIRTS = [0x3a7bd5, 0xe0484f, 0x3fb56b, 0xf2b632, 0x8e5bd6, 0x2fb7c4, 0xff7aa8, 0x5a6270];
 const SKINS = [0xf1c9a5, 0xe0ac80, 0xc68a5e, 0x9a6440, 0xf5d6bd];
@@ -7395,8 +7396,8 @@ function poseChar(ch, pose, t, dt) {
 
 /* =====================================================================
    v.7 — GERÇEK İSKELETLİ 3D İNSAN MODELLERİ (GLTFLoader + SkeletonUtils)
-   • ERKEK karakterler : Xbot.glb     (three.js resmi örnek, Mixamo iskeleti)
-   • KIZ karakterler   : Michelle.glb (three.js resmi örnek, Mixamo iskeleti)
+   • TÜM karakterler (erkek + kız öğrenciler, öğretmen): Michelle.glb (three.js resmi örnek, Mixamo iskeleti)
+   • Erkeklerde modelin topuzları gizlenir, kafaya düzgün oturan kısa erkek saçı takılır
    Her ikisinde de vücut "bölge boyama" shader'ı ile giydirilir (bağlama duruşundaki
    yüksekliğe ve yana uzaklığa göre): ayakkabı, alt (kot / okul pantolonu / eşofman),
    üst (okul gömleği / hoodie / tişört / kazak / ceket), kol-el ve boyun ten rengi.
@@ -7406,8 +7407,8 @@ function poseChar(ch, pose, t, dt) {
    Model yüklenemezse oyun, aynı ayarlarla yedek karakterleri kullanır.
    ===================================================================== */
 const GLBH = { count: 0, ready: false, failed: false, loading: false, src: {}, clips: {}, info: {}, status: "", tried: [] };
+/* v.8: beyaz robot Xbot TAMAMEN kaldırıldı — tüm karakterler (erkek/kız öğrenciler + öğretmen) Michelle.glb'den */
 const GLB_URLS = {
-  m: ["https://cdn.jsdelivr.net/gh/mrdoob/three.js@r170/examples/models/gltf/Xbot.glb", "https://threejs.org/examples/models/gltf/Xbot.glb"],
   f: ["https://cdn.jsdelivr.net/gh/mrdoob/three.js@r170/examples/models/gltf/Michelle.glb", "https://threejs.org/examples/models/gltf/Michelle.glb"]
 };
 const AIM_CHILD = { Spine: "Spine1", Spine1: "Spine2", Spine2: "Neck", Neck: "Head", Head: "HeadTop_End", LeftArm: "LeftForeArm", LeftForeArm: "LeftHand", RightArm: "RightForeArm", RightForeArm: "RightHand", LeftHand: "LeftHandMiddle1", RightHand: "RightHandMiddle1", LeftUpLeg: "LeftLeg", LeftLeg: "LeftFoot", LeftFoot: "LeftToeBase", RightUpLeg: "RightLeg", RightLeg: "RightFoot", RightFoot: "RightToeBase" };
@@ -7422,22 +7423,23 @@ function prepSource(key, gltf) {
   const L = W("LeftArm"), R = W("RightArm"), left = L.clone().sub(R); left.y = 0; left.normalize(); const fwd = new THREE.Vector3().crossVectors(left, new THREE.Vector3(0, 1, 0)).normalize();
   const yaw = Math.atan2(fwd.x, fwd.z); const box = new THREE.Box3().setFromObject(root), h = box.max.y - box.min.y;
   const hipsW = W("Hips"), headW = W("Head"), topW = W("HeadTop_End") || headW.clone().add(new THREE.Vector3(0, h * 0.11, 0)), flip = headW.y < hipsW.y;
-  /* her mesh için bölge boyama bilgisi (mesh yerel uzayında) */
-  root.traverse(o => { if (!o.isMesh) return; o.frustumCulled = true; const g = o.geometry; if (!g.boundingSphere) g.computeBoundingSphere(); g.boundingSphere.radius *= 1.6;
-    const inv = new THREE.Matrix4().copy(o.matrixWorld).invert(), loc = p => p.clone().applyMatrix4(inv);
-    const lHips = loc(hipsW), lHead = loc(headW), lTop = loc(topW), up = lTop.clone().sub(lHips).normalize();
-    const nInv = new THREE.Matrix3().getNormalMatrix(inv), lFwd = fwd.clone().applyMatrix3(nInv).normalize(), lLeft = left.clone().applyMatrix3(nInv).normalize();
-    g.computeBoundingBox(); let mn = Infinity; const p = g.attributes.position, v = new THREE.Vector3(); for (let i = 0; i < p.count; i += 7) { v.fromBufferAttribute(p, i); const d = v.dot(up); if (d < mn) mn = d; }
-    const foot = up.clone().multiplyScalar(mn).add(lHips.clone().sub(up.clone().multiplyScalar(lHips.dot(up)))); const H = lTop.clone().sub(foot).dot(up);
-    o.userData.reg = { up: up.toArray(), fwd: lFwd.toArray(), left: lLeft.toArray(), foot: foot.toArray(), center: lHips.toArray(), H, fHead: (lHead.clone().sub(foot).dot(up)) / H }; });
+  /* her mesh için bölge boyama bilgisi — iskeletin bağlama (bind) uzayında: kemiğin bağlama konumu = boneInverse⁻¹ */
+  root.traverse(o => { if (!o.isMesh) return; o.frustumCulled = true; const g = o.geometry; if (!g.boundingSphere) g.computeBoundingSphere(); g.boundingSphere.radius *= 1.6; if (!o.isSkinnedMesh || !o.skeleton) return;
+    const sk = o.skeleton, bp = n => { const i = sk.bones.findIndex(b => boneName(b.name) === n); if (i < 0) return null; return new THREE.Vector3().setFromMatrixPosition(new THREE.Matrix4().copy(sk.boneInverses[i]).invert()).applyMatrix4(new THREE.Matrix4().copy(o.bindMatrix).invert()); };
+    const lHips = bp("Hips"), lHead = bp("Head"), lTop = bp("HeadTop_End") || (lHead ? lHead.clone() : null), lL = bp("LeftArm"), lR = bp("RightArm"); if (!lHips || !lHead || !lL || !lR) return;
+    const up = lTop.clone().sub(lHips); if (up.lengthSq() < 1e-12) up.copy(lHead).sub(lHips); up.normalize(); let lLeft = lL.clone().sub(lR); lLeft.sub(up.clone().multiplyScalar(lLeft.dot(up))).normalize(); const lFwd = new THREE.Vector3().crossVectors(lLeft, up).normalize();
+    let mn = Infinity, mx = -Infinity; const p = g.attributes.position, v = new THREE.Vector3(); for (let i = 0; i < p.count; i += 5) { v.fromBufferAttribute(p, i); const d = v.dot(up); if (d < mn) mn = d; if (d > mx) mx = d; }
+    const foot = up.clone().multiplyScalar(mn).add(lHips.clone().sub(up.clone().multiplyScalar(lHips.dot(up)))); let topD = lTop.clone().sub(foot).dot(up); const headD = lHead.clone().sub(foot).dot(up); if (topD <= headD + 1e-6) topD = headD + (headD - (lHips.clone().sub(foot).dot(up))) * 0.3; const H = topD;
+    const reg = { up: up.toArray(), fwd: lFwd.toArray(), left: lLeft.toArray(), foot: foot.toArray(), center: lHips.toArray(), H, fHead: headD / H, fMax: (mx - mn) / H };
+    const okReg = isFinite(H) && H > 0 && reg.fHead > 0.6 && reg.fHead < 1 && [...reg.up, ...reg.fwd, ...reg.left].every(isFinite); GLBH.regDbg = GLBH.regDbg || []; GLBH.regDbg.push({ mesh: o.name, ok: okReg, H: +H.toFixed(4), fHead: +reg.fHead.toFixed(3), fMax: +reg.fMax.toFixed(3) }); if (okReg) o.userData.reg = reg; });
   GLBH.src[key] = gltf; GLBH.info[key] = { yaw, h, minY: box.min.y, hipsY: hipsW.y - box.min.y, flip };
 }
 function startGLB() {
   if (GLBH.loading || GLBH.ready) return; GLBH.loading = true; glbStatus("⏳ Gerçek 3D karakterler yükleniyor...");
   if (typeof GLTFX === "undefined" || !GLTFX.GLTFLoader) { GLBH.failed = true; glbStatus("⚠ 3D yükleyici yok: basit karakterler"); return; }
-  Promise.all([loadOne(GLB_URLS.m, 0).catch(() => null), loadOne(GLB_URLS.f, 0).catch(() => null)]).then(([m, f]) => {
-    try { if (m) prepSource("m", m); if (f) prepSource("f", f); if (!m && !f) throw new Error("yok"); if (!m) { GLBH.src.m = GLBH.src.f; GLBH.info.m = GLBH.info.f; } if (!f) { GLBH.src.f = GLBH.src.m; GLBH.info.f = GLBH.info.m; }
-      GLBH.ready = true; GLBH.loading = false; glbStatus("✓ Gerçek iskeletli 3D karakterler hazır (erkek + kız)"); onGLBReady(); }
+  loadOne(GLB_URLS.f, 0).catch(() => null).then(f => {
+    try { if (!f) throw new Error("yok"); prepSource("f", f); GLBH.src.m = GLBH.src.f; GLBH.info.m = GLBH.info.f;
+      GLBH.ready = true; GLBH.loading = false; const bad = (GLBH.regDbg || []).filter(r => !r.ok).length; glbStatus(bad ? "✓ 3D karakterler hazır (⚠ " + bad + " parça renklendirilemedi)" : "✓ Gerçekçi 3D karakterler hazır"); if (/[?&]teshis=1/.test(location.search)) alertBox("Teşhis: " + JSON.stringify({ info: GLBH.info, reg: GLBH.regDbg })); onGLBReady(); }
     catch (e) { GLBH.failed = true; GLBH.loading = false; glbStatus("⚠ İnternet/CDN yok: basit karakterler kullanılıyor"); console.warn(e); }
   });
 }
@@ -7454,15 +7456,20 @@ function aimBone(ch, name, x, y, z, w) {
 function regionMat(m, o, reg) {
   const mm = new THREE.MeshLambertMaterial({ color: 0xffffff, map: m.map || null }); mm.skinning = true;
   const C = (h) => new THREE.Color(h), top = o.top || "shirt", bot = o.bottom || "school";
-  const U = { uUp: { value: new THREE.Vector3().fromArray(reg.up) }, uFwd: { value: new THREE.Vector3().fromArray(reg.fwd) }, uLeft: { value: new THREE.Vector3().fromArray(reg.left) }, uFoot: { value: new THREE.Vector3().fromArray(reg.foot) }, uCtr: { value: new THREE.Vector3().fromArray(reg.center) }, uH: { value: reg.H }, uHead: { value: reg.fHead - 0.012 },
+  const U = { uUp: { value: new THREE.Vector3().fromArray(reg.up) }, uFwd: { value: new THREE.Vector3().fromArray(reg.fwd) }, uLeft: { value: new THREE.Vector3().fromArray(reg.left) }, uFoot: { value: new THREE.Vector3().fromArray(reg.foot) }, uCtr: { value: new THREE.Vector3().fromArray(reg.center) }, uH: { value: reg.H }, uHead: { value: reg.fHead },
     uTop: { value: C(o.teacher ? 0x3d4452 : (o.shirt || 0xffffff)) }, uBot: { value: C(o.pants || 0x2d3446) }, uSkin: { value: C(o.skin || 0xf1c27d) }, uShoe: { value: C(o.shoe || 0x262626) },
-    uTopT: { value: { shirt: 0, hoodie: 1, tee: 2, sweater: 3, jacket: 4 }[top] || 0 }, uBotT: { value: { jeans: 0, school: 1, track: 2 }[bot] || 0 }, uTex: { value: m.map ? 1 : 0 } };
+    uTopT: { value: { shirt: 0, hoodie: 1, tee: 2, sweater: 3, jacket: 4 }[top] || 0 }, uBotT: { value: { jeans: 0, school: 1, track: 2 }[bot] || 0 }, uTex: { value: m.map ? 1 : 0 }, uMale: { value: o.girl ? 0 : 1 }, uHairC: { value: C(o.hair || 0x3b2414) }, uSkinL: { value: 0.28 } };
   mm.userData.U = U;
   mm.onBeforeCompile = sh => { Object.assign(sh.uniforms, U);
     sh.vertexShader = "varying vec3 vBind;\n" + sh.vertexShader.replace("#include <begin_vertex>", "#include <begin_vertex>\n vBind = position;");
-    sh.fragmentShader = "varying vec3 vBind; uniform vec3 uUp, uFwd, uLeft, uFoot, uCtr, uTop, uBot, uSkin, uShoe; uniform float uH, uHead, uTopT, uBotT, uTex;\n" + sh.fragmentShader.replace("#include <map_fragment>", `#include <map_fragment>
+    sh.fragmentShader = "varying vec3 vBind; uniform vec3 uUp, uFwd, uLeft, uFoot, uCtr, uTop, uBot, uSkin, uShoe, uHairC; uniform float uH, uHead, uTopT, uBotT, uTex, uMale, uSkinL;\n" + sh.fragmentShader.replace("#include <map_fragment>", `#include <map_fragment>
     { vec3 rp = vBind - uFoot; float f = dot(rp, uUp) / uH; vec3 cp = vBind - uCtr; float x = dot(cp, uLeft) / uH, z = dot(cp, uFwd) / uH; vec3 lat = cp - uUp * dot(cp, uUp); float d = length(lat) / uH; float ax = abs(x);
-      if (f > uHead) discard;
+      if (f > uHead) { /* baş: yüz (ten) + saç; erkekte topuzlar gizlenir, kısa saç takılır */
+        float hf = (f - uHead) / max(1.0 - uHead, 0.01); bool hair = hf > 0.62 || z < -0.03 || (ax > 0.062 && hf > 0.3);
+        if (uMale > 0.5 && (f > 1.0 || (ax > 0.072 && hf > 0.35) || (hf > 0.45 && z < -0.06))) discard;
+        float lt = dot(diffuseColor.rgb, vec3(0.299, 0.587, 0.114));
+        if (hair) diffuseColor.rgb = uHairC * (0.55 + lt * 1.6); else diffuseColor.rgb = uSkin * clamp(lt / max(uSkinL, 0.05), 0.35, 1.45);
+      } else {
       float tl = uTex > 0.5 ? clamp(dot(diffuseColor.rgb, vec3(0.299, 0.587, 0.114)) * 1.6, 0.55, 1.15) : 1.0;
       vec3 col; bool isArm = f > 0.62 && ax > 0.13;
       if (isArm) { float sleeve = uTopT > 1.5 && uTopT < 2.5 ? 0.21 : 0.39; if (ax < sleeve) { col = uTop; if (uTopT > 2.5 && uTopT < 3.5 && ax > sleeve - 0.02) col *= 0.8; } else col = uSkin; }
@@ -7475,23 +7482,28 @@ function regionMat(m, o, reg) {
         else if (uTopT < 3.5 && uTopT > 2.5) { if (f < 0.5) col *= 0.82; if (f > uHead - 0.065) col *= 0.85; }
         else if (uTopT > 3.5) { if (cz > 0.0 && ax < 0.045 && f > 0.62) col = vec3(0.97); if (cz > 0.0 && ax < 0.011 && f > 0.6) col = vec3(0.7, 0.1, 0.1); } }
       else col = uSkin;
-      diffuseColor.rgb = col * tl; }`); };
-  mm.customProgramCacheKey = () => "sonhafta-region7"; return mm;
+      diffuseColor.rgb = col * tl; } }`); };
+  mm.customProgramCacheKey = () => "sonhafta-region8"; return mm;
 }
 /* kafa kemiğine bağlı, oyunun yüz dokulu başı + saç + aksesuar */
-function attachHead(ch, o) {
+function attachHead(ch, o) { /* modelin gerçek yüzü korunur; erkeğe düzgün oturan kısa saç, herkese aksesuar bağlantısı */
   const hb = ch.B.Head, ht = ch.B.HeadTop_End; if (!hb) return; ch.g.updateMatrixWorld(true);
   const hp = hb.getWorldPosition(new THREE.Vector3()), tp = ht ? ht.getWorldPosition(new THREE.Vector3()) : hp.clone().add(new THREE.Vector3(0, 0.22, 0)); const ctr = hp.clone().lerp(tp, 0.5);
   const anchor = new THREE.Object3D(); hb.add(anchor); const ws = hb.getWorldScale(new THREE.Vector3()).x; anchor.position.copy(hb.worldToLocal(ctr.clone()));
   anchor.quaternion.copy(hb.getWorldQuaternion(new THREE.Quaternion()).invert().multiply(ch.g.getWorldQuaternion(new THREE.Quaternion())));
-  const s = (hp.distanceTo(tp) / 0.27) / ws; anchor.scale.setScalar(s); ch.headAnchor = anchor;
-  const head = new THREE.Group(); anchor.add(head); buildHead(head, o); head.add(ch.wear); ch.head = head;
+  const s = (hp.distanceTo(tp) / 0.3) / ws; anchor.scale.setScalar(s); ch.headAnchor = anchor;
+  const head = new THREE.Group(); anchor.add(head); ch.head = head;
+  if (!o.girl) { const hs = o.hairStyle || "short", hm = MH(o.hair || 0x3b2414, "cap"); const cap = new THREE.Mesh(capGeo(0.56), hm); cap.scale.set(0.158, 0.176, 0.17); cap.position.set(0, 0.035, -0.015); cap.rotation.x = -0.38; head.add(cap);
+    if (hs === "side") { const f2 = new THREE.Mesh(new THREE.SphereGeometry(1, 12, 8, 0, Math.PI * 0.6, 0, Math.PI * 0.35), hm); f2.scale.set(0.165, 0.176, 0.175); f2.position.set(0, 0.045, 0); f2.rotation.set(-0.15, 0.6, 0.12); head.add(f2); }
+    if (hs === "curly") { const c2 = new THREE.Mesh(GEO.curly, new THREE.MeshLambertMaterial({ color: o.hair || 0x3b2414, flatShading: true, map: hairTex("cap") })); c2.scale.set(0.165, 0.13, 0.172); c2.position.set(0, 0.08, -0.02); head.add(c2); }
+    if (o.bald) { cap.visible = false; const m = new THREE.Mesh(new THREE.SphereGeometry(1, 20, 8, 0, TAU, Math.PI * 0.4, Math.PI * 0.17), hm); m.scale.set(0.152, 0.17, 0.16); m.position.set(0, -0.005, -0.012); m.rotation.x = -0.45; head.add(m); } }
+  head.add(ch.wear);
 }
 function makeGLBChar(o) {
-  const key = o.girl ? "f" : "m", src = GLBH.src[key], I = GLBH.info[key];
+  const key = "f", src = GLBH.src.f, I = GLBH.info.f;
   const g = new THREE.Group(), inner = GLTFX.SkeletonUtils.clone(src.scene); const sc = (o.teacher ? 1.78 : (o.girl ? 1.62 : 1.7)) * (o.hScale || 1) / I.h;
   inner.rotation.set(I.flip ? Math.PI : 0, -I.yaw, 0); inner.scale.setScalar(sc); inner.position.y = I.flip ? (I.minY + I.h) * sc : -I.minY * sc; g.add(inner); /* dik: ayak tabanı y=0 */
-  const B = {}; inner.traverse(n => { if (n.isBone) B[boneName(n.name)] = n; if (n.isMesh) { n.frustumCulled = true; const reg = n.userData.reg; if (reg) n.material = Array.isArray(n.material) ? n.material.map(m => regionMat(m, o, reg)) : regionMat(n.material, o, reg); } });
+  const B = {}; inner.traverse(n => { if (n.isBone) B[boneName(n.name)] = n; if (n.isMesh) { n.frustumCulled = true; const reg = n.userData.reg; if (reg) n.material = Array.isArray(n.material) ? n.material.map(m => regionMat(m, o, reg)) : regionMat(n.material, o, reg); else { const mm = (Array.isArray(n.material) ? n.material[0] : n.material).clone(); mm.color = new THREE.Color(o.shirt || 0x3a7bd5).lerp(new THREE.Color(o.skin || 0xf1c27d), 0.35); n.material = mm; } } });
   const ch = { g, inner, B, glb: true, key, sc, I, o, walk: 0, pose: "", ph: Math.random() * 10, mixer: null, act: {}, cur: null, torso: new THREE.Group(), legs: [], arms: [], head: null, wear: new THREE.Group(), pencil: null, book: null, chalk: null };
   ch.torso.position.set(0, 0.49, 0); g.add(ch.torso);
   attachHead(ch, o);
@@ -7638,7 +7650,7 @@ function teamList() { const L = G.roster.slice(0, 4); return L; }
 
 /* ---------------- ROSTER (lobi) ---------------- */
 function myWear() { return normWear(SV.wear); }
-const BOT_WEAR = [{ gender: "m", skin: 1, eye: 0, height: 2, top: "hoodie", topC: 3, bottom: "jeans", botC: 1, hat: "blackcap", eyes: "none", hair: "short", hairC: 0 }, { gender: "f", skin: 0, eye: 3, height: 1, top: "tee", topC: 7, bottom: "track", botC: 0, hat: "none", eyes: "none", hair: "ponytail", hairC: 2 }, { gender: "m", skin: 2, eye: 1, height: 1, top: "sweater", topC: 6, bottom: "school", botC: 2, hat: "none", eyes: "nerd", hair: "curly", hairC: 1 }];
+const BOT_WEAR = [{ gender: "m", skin: 1, eye: 0, height: 2, top: "hoodie", topC: 3, bottom: "school", botC: 5, hat: "blackcap", eyes: "none", hair: "short", hairC: 0 }, { gender: "f", skin: 0, eye: 3, height: 1, top: "tee", topC: 7, bottom: "jeans", botC: 3, hat: "none", eyes: "none", hair: "ponytail", hairC: 4 }, { gender: "m", skin: 0, eye: 1, height: 1, top: "sweater", topC: 6, bottom: "school", botC: 4, hat: "none", eyes: "nerd", hair: "curly", hairC: 5 }];
 function buildRoster() { /* kurucu: insanlar + 3'e tamamlayan botlar */
   const hum = [{ key: "me", name: SV.name || "Ben", wear: myWear(), bot: false }]; for (const [k, P2] of NET.peers) if (P2.info) hum.push({ key: k, name: P2.info.name, wear: P2.info.wear, bot: false });
   const r = hum.slice(0, 4); let b = 0; while (r.length < 3) { r.push({ key: null, name: BOT_NAMES[b] + " 🤖", wear: BOT_WEAR[b % BOT_WEAR.length], bot: true }); b++; }
